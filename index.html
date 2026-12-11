@@ -1,0 +1,3453 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE GEOMETRY CASE — An Interactive Mathematical Investigation</title>
+  <!-- Google Fonts: Playfair Display & Cinzel (Serif) + Plus Jakarta Sans (Clean Readable Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            burgundy: '#632D3D',
+            darkbrown: '#3B302B',
+            gold: '#B79A65',
+            cream: '#F1E8D8',
+            beige: '#CDBDA7',
+            charcoal: '#292929',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', '"Cinzel"', 'Georgia', 'serif'],
+            cinzel: ['"Cinzel"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --burgundy: #632D3D;
+      --darkbrown: #3B302B;
+      --gold: #B79A65;
+      --cream: #F1E8D8;
+      --beige: #CDBDA7;
+      --charcoal: #292929;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--charcoal);
+      color: var(--cream);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(99, 45, 61, 0.36) 0%, transparent 46%),
+        radial-gradient(circle at 84% 88%, rgba(183, 154, 101, 0.17) 0%, transparent 50%),
+        linear-gradient(160deg, #231f1e 0%, #292929 50%, #1d1918 100%);
+    }
+
+    h1, h2, h3, .font-serif-title {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    @keyframes slowRotate {
+      0% { transform: translate(-50%, -50%) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    .ambient-compass {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: min(88vw, 780px);
+      height: min(88vw, 780px);
+      opacity: 0.06;
+      pointer-events: none;
+      z-index: 0;
+      animation: slowRotate 150s linear infinite;
+    }
+
+    /* Vintage Parchment Surface & Brass Borders */
+    .parchment-panel {
+      background-color: var(--cream);
+      color: var(--darkbrown);
+      border: 2px solid var(--gold);
+      box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.5),
+        inset 0 0 0 4px rgba(183, 154, 101, 0.24);
+    }
+
+    .dark-dossier-panel {
+      background: linear-gradient(145deg, rgba(59, 48, 43, 0.94), rgba(41, 41, 41, 0.97));
+      border: 1.5px solid rgba(183, 154, 101, 0.45);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.44);
+    }
+
+    .brass-btn {
+      background: linear-gradient(135deg, #632D3D 0%, #4b202d 100%);
+      color: #F1E8D8;
+      border: 1.5px solid #B79A65;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .brass-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, #763649 0%, #5a2736 100%);
+      box-shadow: 0 8px 20px rgba(183, 154, 101, 0.3);
+    }
+
+    .brass-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .brass-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, #B79A65 0%, #9b7f4d 100%);
+      color: #292929;
+      font-weight: 700;
+      border: 1.5px solid #F1E8D8;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gold-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 8px 22px rgba(183, 154, 101, 0.38);
+    }
+
+    /* 3D Dice Cube Animation & Unrushed Result Highlight */
+    .dice-scene {
+      width: 72px;
+      height: 72px;
+      perspective: 440px;
+      transition: transform 0.3s ease;
+    }
+
+    .dice-cube {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.8s cubic-bezier(0.2, 0.85, 0.3, 1.05);
+    }
+
+    .dice-cube.rolling {
+      animation: diceTumble 0.75s ease-in-out infinite;
+    }
+
+    @keyframes diceGoldGlow {
+      0%, 100% {
+        transform: scale(1.06);
+        filter: drop-shadow(0 0 8px rgba(183, 154, 101, 0.85));
+      }
+      50% {
+        transform: scale(1.18);
+        filter: drop-shadow(0 0 20px rgba(183, 154, 101, 1));
+      }
+    }
+
+    .dice-scene.dice-highlight {
+      animation: diceGoldGlow 0.8s ease-in-out infinite;
+    }
+
+    @keyframes diceTumble {
+      0%   { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+      25%  { transform: rotateX(190deg) rotateY(120deg) rotateZ(45deg); }
+      50%  { transform: rotateX(320deg) rotateY(260deg) rotateZ(135deg); }
+      75%  { transform: rotateX(480deg) rotateY(390deg) rotateZ(220deg); }
+      100% { transform: rotateX(720deg) rotateY(540deg) rotateZ(360deg); }
+    }
+
+    .dice-face {
+      position: absolute;
+      width: 72px;
+      height: 72px;
+      background: linear-gradient(145deg, #F1E8D8, #CDBDA7);
+      border: 2.5px solid #B79A65;
+      border-radius: 13px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 9px;
+      box-shadow: inset 0 0 8px rgba(59, 48, 43, 0.25);
+    }
+
+    .pip {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: #3B302B;
+      align-self: center;
+      justify-self: center;
+    }
+    .pip.red-pip {
+      background-color: #632D3D;
+      width: 14px;
+      height: 14px;
+    }
+
+    .face-1 { transform: rotateY(0deg) translateZ(36px); }
+    .face-6 { transform: rotateY(180deg) translateZ(36px); }
+    .face-3 { transform: rotateY(90deg) translateZ(36px); }
+    .face-4 { transform: rotateY(-90deg) translateZ(36px); }
+    .face-2 { transform: rotateX(90deg) translateZ(36px); }
+    .face-5 { transform: rotateX(-90deg) translateZ(36px); }
+
+    /* Ludo Board Grid */
+    .ludo-board-wrapper {
+      width: 100%;
+      max-width: 615px;
+      aspect-ratio: 1 / 1;
+      background: #3B302B;
+      border: 4px solid #B79A65;
+      border-radius: 16px;
+      padding: 6px;
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.65),
+        inset 0 0 0 2px #632D3D;
+    }
+
+    .ludo-grid {
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      grid-template-rows: repeat(15, 1fr);
+      width: 100%;
+      height: 100%;
+      background-color: #CDBDA7;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .ludo-cell {
+      border: 0.5px solid rgba(59, 48, 43, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-size: 0.65rem;
+      user-select: none;
+      transition: background-color 0.2s ease;
+    }
+
+    /* Pawn Token Styling & Subtle Pulse */
+    @keyframes pawnPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(183, 154, 101, 0.95), 0 3px 6px rgba(0, 0, 0, 0.55);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 0 0 7px rgba(183, 154, 101, 0), 0 6px 12px rgba(0, 0, 0, 0.65);
+        transform: scale(1.16);
+      }
+    }
+
+    .pawn-token {
+      width: 74%;
+      height: 74%;
+      border-radius: 50%;
+      border: 2px solid #F1E8D8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.62rem;
+      color: #F1E8D8;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.55), inset 0 2px 3px rgba(255, 255, 255, 0.35);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 15;
+    }
+
+    .pawn-movable {
+      cursor: pointer;
+      animation: pawnPulse 1.25s infinite;
+      border-color: #FFF7D6;
+      z-index: 25;
+    }
+
+    /* Modal & Unified Question Card Entrance */
+    @keyframes cardEntrance {
+      0% {
+        opacity: 0;
+        transform: scale(0.96) translateY(8px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .question-unified-card {
+      animation: cardEntrance 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      background-color: #F1E8D8;
+      color: #3B302B;
+      border: 3px solid #B79A65;
+      box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.78),
+        inset 0 0 0 4px rgba(99, 45, 61, 0.16);
+    }
+
+    @keyframes sealStamp {
+      0% { transform: scale(1.5) rotate(-14deg); opacity: 0; }
+      70% { transform: scale(0.96) rotate(2deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .seal-reveal {
+      animation: sealStamp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #292929;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #632D3D;
+      border-radius: 999px;
+      border: 1px solid #B79A65;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-burgundy selection:text-cream">
+  <!-- Subtle Ambient Geometric Compass Backdrop -->
+  <svg class="ambient-compass" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <circle cx="200" cy="200" r="190" stroke="#B79A65" stroke-width="1.5" stroke-dasharray="6 6" />
+    <circle cx="200" cy="200" r="155" stroke="#F1E8D8" stroke-width="1" />
+    <circle cx="200" cy="200" r="95" stroke="#B79A65" stroke-width="1" />
+    <line x1="200" y1="5" x2="200" y2="395" stroke="#B79A65" stroke-width="1" />
+    <line x1="5" y1="200" x2="395" y2="200" stroke="#B79A65" stroke-width="1" />
+    <line x1="62" y1="62" x2="338" y2="338" stroke="#F1E8D8" stroke-width="0.75" />
+    <line x1="338" y1="62" x2="62" y2="338" stroke="#F1E8D8" stroke-width="0.75" />
+    <polygon points="200,22 218,182 378,200 218,218 200,378 182,218 22,200 182,182" stroke="#B79A65" stroke-width="1.2" fill="none" />
+  </svg>
+
+  <!-- Main App Container -->
+  <div id="app" class="relative z-10 min-h-screen flex flex-col">
+    <!-- Persistent Top Detective Bar (Hidden on Opening Screen) -->
+    <header id="top-nav" class="hidden sticky top-0 z-40 bg-charcoal/95 backdrop-blur-md border-b border-gold/40 px-3 sm:px-6 py-2.5 shadow-lg">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="navigateTo('menu')">
+          <div class="w-9 h-9 rounded-lg bg-burgundy border border-gold flex items-center justify-center text-gold shadow">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9" />
+              <polygon points="12,5 14.5,12 12,19 9.5,12" fill="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <div class="font-serif-title text-sm sm:text-base font-bold tracking-wider text-cream leading-none">THE GEOMETRY CASE</div>
+            <div class="text-[11px] text-gold italic">Every Clue Has a Position.</div>
+          </div>
+        </div>
+
+        <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
+          <button onclick="navigateTo('board')" class="nav-pill px-2.5 py-1.5 rounded-lg border border-gold/30 hover:border-gold bg-darkbrown/70 text-cream transition">
+            🎲 Papan Ludo
+          </button>
+          <button onclick="navigateTo('investigation')" class="nav-pill px-2.5 py-1.5 rounded-lg border border-gold/30 hover:border-gold bg-darkbrown/70 text-cream transition flex items-center gap-1">
+            🗂️ INVESTIGATION FILE
+            <span id="nav-clue-badge" class="px-1.5 py-0.2 rounded-full bg-burgundy text-gold text-[11px] font-bold border border-gold/50">0/8</span>
+          </button>
+          <button onclick="navigateTo('materials')" class="nav-pill px-2.5 py-1.5 rounded-lg border border-gold/30 hover:border-gold bg-darkbrown/70 text-cream transition">
+            📐 Materi
+          </button>
+          <button onclick="navigateTo('scoreboard')" class="nav-pill px-2.5 py-1.5 rounded-lg border border-gold/30 hover:border-gold bg-darkbrown/70 text-cream transition">
+            🏆 Skor & Lencana
+          </button>
+          <button onclick="toggleSound()" id="sound-toggle-btn" title="Aktifkan/Matikan Efek Suara" class="px-2.5 py-1.5 rounded-lg border border-gold/30 hover:border-gold bg-darkbrown/70 text-gold transition">
+            🔊
+          </button>
+          <button onclick="navigateTo('menu')" class="px-2.5 py-1.5 rounded-lg border border-gold/40 hover:bg-burgundy text-beige hover:text-cream transition">
+            Menu Utama
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Dynamic Screen Outlet -->
+    <main id="screen-container" class="flex-1 flex flex-col"></main>
+
+    <!-- Toast Notification Banner (Replaces alert) -->
+    <div id="detective-toast" class="fixed bottom-5 right-5 z-50 max-w-sm pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+      <div class="parchment-panel rounded-xl px-4 py-3 shadow-2xl border-2 border-gold flex items-start gap-3">
+        <div id="toast-icon" class="text-xl mt-0.5">🔍</div>
+        <div>
+          <div id="toast-title" class="font-serif-title font-bold text-sm text-burgundy">Pembaruan Kasus</div>
+          <div id="toast-msg" class="text-xs text-darkbrown leading-snug mt-0.5"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Unified Question Card Modal Overlay -->
+    <div id="question-modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm overflow-y-auto p-2 sm:p-5 flex items-center justify-center">
+      <div id="question-modal-slot" class="w-full max-w-3xl my-auto"></div>
+    </div>
+
+    <!-- Custom Confirm Restart Modal (No window.confirm) -->
+    <div id="restart-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm p-4 flex items-center justify-center">
+      <div class="parchment-panel rounded-2xl max-w-md w-full p-6 text-center">
+        <div class="text-3xl mb-2">🕰️</div>
+        <h3 class="font-serif-title text-xl font-bold text-burgundy">Mulai Ulang Investigasi?</h3>
+        <p class="text-sm text-darkbrown/90 mt-2">
+          Seluruh posisi pion, skor pemain, dan petunjuk yang terkumpul pada sesi ini akan dikembalikan ke awal kasus.
+        </p>
+        <div class="mt-5 flex justify-center gap-3">
+          <button onclick="closeRestartModal()" class="px-4 py-2 rounded-xl border border-darkbrown/40 text-darkbrown font-semibold text-sm hover:bg-beige/50 transition">
+            Batal
+          </button>
+          <button onclick="confirmRestartGame()" class="brass-btn px-5 py-2 rounded-xl font-semibold text-sm">
+            Ya, Reset Kasus
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================================
+       1. SOUND SYNTHESIZER (WEB AUDIO API - TANPA URL EKSTERNAL)
+    ============================================================================ */
+    const SoundFX = {
+      enabled: true,
+      ctx: null,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+      },
+      playTone(freq, type = 'sine', duration = 0.14, gainVal = 0.08, delay = 0) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          gain.gain.setValueAtTime(gainVal, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) {}
+      },
+      roll() {
+        for (let i = 0; i < 6; i++) {
+          this.playTone(185 + Math.random() * 140, 'triangle', 0.06, 0.06, i * 0.09);
+        }
+      },
+      diceLocked() {
+        this.playTone(587.33, 'triangle', 0.16, 0.08, 0);
+        this.playTone(783.99, 'triangle', 0.2, 0.08, 0.09);
+      },
+      step() {
+        this.playTone(340, 'sine', 0.08, 0.055, 0);
+      },
+      correct() {
+        this.playTone(523.25, 'triangle', 0.18, 0.09, 0);
+        this.playTone(659.25, 'triangle', 0.18, 0.09, 0.1);
+        this.playTone(783.99, 'triangle', 0.28, 0.1, 0.2);
+      },
+      wrong() {
+        this.playTone(220, 'sawtooth', 0.2, 0.06, 0);
+        this.playTone(185, 'sawtooth', 0.26, 0.06, 0.14);
+      },
+      clue() {
+        this.playTone(440, 'sine', 0.16, 0.08, 0);
+        this.playTone(554.37, 'sine', 0.16, 0.08, 0.1);
+        this.playTone(659.25, 'sine', 0.16, 0.08, 0.2);
+        this.playTone(880, 'triangle', 0.35, 0.1, 0.3);
+      }
+    };
+
+    function toggleSound() {
+      SoundFX.enabled = !SoundFX.enabled;
+      const btn = document.getElementById('sound-toggle-btn');
+      if (btn) btn.textContent = SoundFX.enabled ? '🔊' : '🔇';
+      showToast(
+        SoundFX.enabled ? 'Efek Suara Aktif' : 'Efek Suara Dibisukan',
+        SoundFX.enabled ? 'Efek suara investigasi dinyalakan.' : 'Efek suara dimatikan.',
+        '🔔'
+      );
+    }
+
+    /* ============================================================================
+       2. ILUSTRASI SAMPUL DUA DETEKTIF (ADRIAN WHITMORE & CLARA BENNETT)
+    ============================================================================ */
+    function renderDualDetectiveCoverSVG() {
+      return `
+        <svg viewBox="0 0 640 295" class="w-full max-w-2xl mx-auto rounded-2xl border-2 border-gold shadow-2xl bg-[#251E1B]" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi Detektif Adrian Whitmore dan Clara Bennett">
+          <defs>
+            <radialGradient id="coverGlow" cx="50%" cy="45%" r="55%">
+              <stop offset="0%" stop-color="#632D3D" stop-opacity="0.58" />
+              <stop offset="65%" stop-color="#3B302B" stop-opacity="0.36" />
+              <stop offset="100%" stop-color="#221C1A" stop-opacity="0.96" />
+            </radialGradient>
+            <linearGradient id="goldTrim" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#D7BE8B" />
+              <stop offset="50%" stop-color="#B79A65" />
+              <stop offset="100%" stop-color="#8F7343" />
+            </linearGradient>
+            <linearGradient id="adrianCoat" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#4B3C35" />
+              <stop offset="100%" stop-color="#2D2420" />
+            </linearGradient>
+            <linearGradient id="claraBlazer" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#763649" />
+              <stop offset="100%" stop-color="#4A1E2B" />
+            </linearGradient>
+          </defs>
+
+          <!-- Background & Vintage Cartesian Grid -->
+          <rect x="0" y="0" width="640" height="295" fill="url(#coverGlow)" />
+          <g stroke="#B79A65" stroke-opacity="0.17" stroke-width="1">
+            <line x1="40" y1="30" x2="600" y2="30" />
+            <line x1="40" y1="70" x2="600" y2="70" />
+            <line x1="40" y1="110" x2="600" y2="110" />
+            <line x1="40" y1="150" x2="600" y2="150" />
+            <line x1="40" y1="190" x2="600" y2="190" />
+            <line x1="40" y1="230" x2="600" y2="230" />
+            <line x1="80" y1="20" x2="80" y2="275" />
+            <line x1="160" y1="20" x2="160" y2="275" />
+            <line x1="240" y1="20" x2="240" y2="275" />
+            <line x1="320" y1="20" x2="320" y2="275" />
+            <line x1="400" y1="20" x2="400" y2="275" />
+            <line x1="480" y1="20" x2="480" y2="275" />
+            <line x1="560" y1="20" x2="560" y2="275" />
+          </g>
+
+          <!-- Center Antique Brass Compass Rose & Geometric Blueprint -->
+          <g transform="translate(320, 134)">
+            <circle cx="0" cy="0" r="98" fill="none" stroke="url(#goldTrim)" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.78" />
+            <circle cx="0" cy="0" r="76" fill="none" stroke="#F1E8D8" stroke-width="0.9" opacity="0.38" />
+            <polygon points="0,-88 10,-10 88,0 10,10 0,88 -10,10 -88,0 -10,-10" fill="none" stroke="#B79A65" stroke-width="1.2" opacity="0.65" />
+            <polygon points="-44,32 -12,-28 24,22" fill="#632D3D" fill-opacity="0.35" stroke="#F1E8D8" stroke-width="1.2" stroke-dasharray="3 2" />
+            <polygon points="-16,44 26,-36 56,28" fill="#B79A65" fill-opacity="0.25" stroke="#B79A65" stroke-width="1.5" />
+            <line x1="-12" y1="-28" x2="26" y2="-36" stroke="#B79A65" stroke-width="1.3" stroke-dasharray="2 2" />
+            <circle cx="-12" cy="-28" r="3" fill="#F1E8D8" />
+            <circle cx="26" cy="-36" r="3.5" fill="#B79A65" />
+          </g>
+
+          <!-- Outer Vintage Brass Frame -->
+          <rect x="10" y="10" width="620" height="275" rx="14" fill="none" stroke="url(#goldTrim)" stroke-width="2" />
+          <path d="M18 34 L18 18 L34 18 M606 18 L622 18 L622 34 M18 261 L18 277 L34 277 M606 277 L622 277 L622 261" stroke="#F1E8D8" stroke-width="1.5" fill="none" />
+
+          <!-- ================= KIRI: ADRIAN WHITMORE ================= -->
+          <g transform="translate(152, 36)">
+            <circle cx="45" cy="95" r="72" fill="#3B302B" stroke="#B79A65" stroke-width="1.4" opacity="0.88" />
+            <!-- Long Dark Brown Coat -->
+            <path d="M-24 248 C-20 164, 110 164, 114 248 Z" fill="url(#adrianCoat)" stroke="#B79A65" stroke-width="1.5" />
+            <!-- Burgundy Waistcoat -->
+            <polygon points="45,152 24,248 66,248" fill="#632D3D" stroke="#B79A65" stroke-width="1" />
+            <!-- Crisp Cream Shirt & Tie -->
+            <polygon points="45,152 33,195 57,195" fill="#F1E8D8" />
+            <polygon points="45,163 41,196 45,204 49,196" fill="#292929" />
+            <circle cx="45" cy="180" r="2.6" fill="#B79A65" />
+            <!-- Coat Lapels -->
+            <polygon points="26,154 41,196 16,204 12,166" fill="#3B302B" stroke="#B79A65" stroke-width="1" />
+            <polygon points="64,154 49,196 74,204 78,166" fill="#3B302B" stroke="#B79A65" stroke-width="1" />
+            <!-- Neck & Head -->
+            <rect x="37" y="132" width="16" height="22" rx="5" fill="#DFBE9B" />
+            <path d="M22 76 L22 114 C22 135, 68 135, 68 114 L68 76 Z" fill="#E8CAA8" stroke="#3B302B" stroke-width="1.2" />
+            <path d="M21 82 C20 56, 70 56, 69 82 C64 68, 26 68, 21 82 Z" fill="#2B211D" />
+            <!-- Classic Fedora Hat -->
+            <ellipse cx="45" cy="68" rx="46" ry="9" fill="#2B211D" stroke="#B79A65" stroke-width="1.4" />
+            <path d="M16 68 C19 38, 71 38, 74 68 Z" fill="#3B302B" stroke="#B79A65" stroke-width="1.2" />
+            <rect x="17" y="61" width="56" height="5" rx="2" fill="#632D3D" />
+            <!-- Thin Round Spectacles & Eyes -->
+            <circle cx="34" cy="96" r="8" fill="none" stroke="#B79A65" stroke-width="1.6" />
+            <circle cx="56" cy="96" r="8" fill="none" stroke="#B79A65" stroke-width="1.6" />
+            <line x1="42" y1="96" x2="48" y2="96" stroke="#B79A65" stroke-width="1.6" />
+            <circle cx="34" cy="96" r="2.2" fill="#292929" />
+            <circle cx="56" cy="96" r="2.2" fill="#292929" />
+            <path d="M27 86 Q34 84 40 86" stroke="#2B211D" stroke-width="1.8" fill="none" />
+            <path d="M50 86 Q56 84 63 86" stroke="#2B211D" stroke-width="1.8" fill="none" />
+            <path d="M39 117 Q45 120 51 117" stroke="#6E473B" stroke-width="1.6" fill="none" />
+            <!-- Brass Magnifying Glass -->
+            <g transform="translate(88, 152) rotate(-18)">
+              <rect x="-3" y="20" width="6" height="28" rx="3" fill="#632D3D" stroke="#B79A65" stroke-width="1.2" />
+              <circle cx="0" cy="0" r="19" fill="#F1E8D8" fill-opacity="0.24" stroke="url(#goldTrim)" stroke-width="3.5" />
+              <path d="M-8 -8 A11 11 0 0 1 6 -10" stroke="#F1E8D8" stroke-width="1.5" fill="none" opacity="0.75" />
+            </g>
+            <!-- Nameplate -->
+            <rect x="-16" y="222" width="122" height="23" rx="6" fill="#292929" stroke="#B79A65" stroke-width="1.2" />
+            <text x="45" y="237" font-family="Playfair Display, serif" font-size="10.5" font-weight="700" fill="#F1E8D8" text-anchor="middle">Adrian Whitmore</text>
+          </g>
+
+          <!-- ================= KANAN: CLARA BENNETT ================= -->
+          <g transform="translate(398, 42)">
+            <circle cx="45" cy="92" r="70" fill="#3B302B" stroke="#B79A65" stroke-width="1.4" opacity="0.88" />
+            <!-- Hair Back -->
+            <path d="M12 80 C8 128, 16 156, 26 164 L64 164 C74 156, 82 128, 78 80 Z" fill="#462418" stroke="#2B150E" stroke-width="1.2" />
+            <!-- Elegant Maroon Blazer -->
+            <path d="M-18 242 C-14 162, 104 162, 108 242 Z" fill="url(#claraBlazer)" stroke="#B79A65" stroke-width="1.5" />
+            <polygon points="45,148 27,242 63,242" fill="#F1E8D8" />
+            <circle cx="45" cy="164" r="4.2" fill="#B79A65" stroke="#3B302B" stroke-width="1" />
+            <polygon points="29,150 42,188 18,194 15,162" fill="#4A1E2B" stroke="#B79A65" stroke-width="1" />
+            <polygon points="61,150 48,188 72,194 75,162" fill="#4A1E2B" stroke="#B79A65" stroke-width="1" />
+            <!-- Neck & Face -->
+            <rect x="38" y="128" width="14" height="22" rx="5" fill="#EACFB4" />
+            <path d="M24 72 L24 108 C24 129, 66 129, 66 108 L66 72 Z" fill="#F2D8BE" stroke="#3B302B" stroke-width="1.2" />
+            <path d="M22 82 C22 48, 68 48, 68 82 C60 63, 34 62, 22 82 Z" fill="#462418" />
+            <!-- Gold Hairpin -->
+            <rect x="55" y="64" width="12" height="3.2" rx="1.5" transform="rotate(22 55 64)" fill="#B79A65" />
+            <!-- Eyes & Expression -->
+            <circle cx="35" cy="93" r="2.4" fill="#292929" />
+            <circle cx="55" cy="93" r="2.4" fill="#292929" />
+            <path d="M29 85 Q35 82 41 85" stroke="#3B1D13" stroke-width="1.6" fill="none" />
+            <path d="M49 85 Q55 82 61 85" stroke="#3B1D13" stroke-width="1.6" fill="none" />
+            <path d="M39 112 Q45 117 51 112" stroke="#8C4A47" stroke-width="1.7" fill="none" />
+            <!-- Secret Coordinate Map Dossier -->
+            <g transform="translate(-16, 154) rotate(-8)">
+              <rect x="0" y="0" width="40" height="50" rx="4" fill="#F1E8D8" stroke="#B79A65" stroke-width="2" />
+              <line x1="6" y1="12" x2="34" y2="12" stroke="#632D3D" stroke-width="1.5" />
+              <line x1="20" y1="18" x2="20" y2="44" stroke="#3B302B" stroke-width="1" />
+              <line x1="7" y1="31" x2="33" y2="31" stroke="#3B302B" stroke-width="1" />
+              <circle cx="26" cy="24" r="2.8" fill="#632D3D" />
+            </g>
+            <!-- Nameplate -->
+            <rect x="-16" y="216" width="122" height="23" rx="6" fill="#292929" stroke="#B79A65" stroke-width="1.2" />
+            <text x="45" y="231" font-family="Playfair Display, serif" font-size="10.5" font-weight="700" fill="#F1E8D8" text-anchor="middle">Clara Bennett</text>
+          </g>
+        </svg>
+      `;
+    }
+
+    /* ============================================================================
+       3. DATA CERITA BUKTI, LENCANA & MATERI PEMBELAJARAN
+    ============================================================================ */
+    const CLUES_DATA = [
+      {
+        id: 1,
+        code: 'BUKTI #01',
+        title: 'Sobekan Peta Meridian Barat',
+        category: 'Translasi',
+        location: 'Arsip Menara Jam',
+        summary: 'Potongan perkamen menunjukkan vektor pergeseran T = (-4, 5) dari stasiun lama menuju ruang brankas bawah tanah.',
+        adrianNote: 'Perhatikan arah vektornya: 4 satuan ke kiri dan 5 satuan ke atas. Pelaku menggeser titik acuan cetak biru agar tidak mudah dilacak.',
+        claraNote: 'Tinta pada sobekan ini identik dengan pena kaligrafi milik kurator arsip yang menghilang semalam.'
+      },
+      {
+        id: 2,
+        code: 'BUKTI #02',
+        title: 'Cermin Perak Ruang Arsip',
+        category: 'Refleksi',
+        location: 'Galeri Cermin Antik',
+        summary: 'Catatan terbalik di balik bingkai cermin hanya terbaca jika dicerminkan terhadap garis y = x.',
+        adrianNote: 'Dalam pencerminan terhadap garis y = x, absis dan ordinat bertukar tempat. Koordinat rahasia mulai membentuk bangun segi empat.',
+        claraNote: 'Ada goresan jangka kuningan tepat di sepanjang garis sumbu simetri cermin tersebut.'
+      },
+      {
+        id: 3,
+        code: 'BUKTI #03',
+        title: 'Roda Gigi Kronometer +90°',
+        category: 'Rotasi',
+        location: 'Observatorium Kota',
+        summary: 'Mekanisme kunci brankas memiliki ukiran sudut +90° berlawanan arah jarum jam dengan pusat putaran O(0, 0).',
+        adrianNote: 'Rotasi +90° mengubah (x, y) menjadi (-y, x). Petunjuk ini mengarahkan jarum kompas ke sektor utara peta.',
+        claraNote: 'Poros roda gigi ini baru saja diberi pelumas—pelaku menggunakannya beberapa jam lalu.'
+      },
+      {
+        id: 4,
+        code: 'BUKTI #04',
+        title: 'Lensa Pembesar Skala k = 3',
+        category: 'Dilatasi',
+        location: 'Laboratorium Optik',
+        summary: 'Mikrofilm berisi miniatur denah yang harus diperbesar dengan faktor skala k = 3 dari pusat O(0, 0).',
+        adrianNote: 'Dilatasi mempertahankan bentuk namun memperbesar jarak tiga kali lipat. Kini jalur menuju ruang arsip tampak jelas.',
+        claraNote: 'Angka 3 terukir halus di pinggiran lensa kuningan yang tertinggal di atas meja.'
+      },
+      {
+        id: 5,
+        code: 'BUKTI #05',
+        title: 'Sandi Ganda Garis Sejajar',
+        category: 'Komposisi',
+        location: 'Perpustakaan Sayap Timur',
+        summary: 'Dua cermin sejajar x = 1 dan x = 5 digunakan untuk menyembunyikan koordinat kunci kedua.',
+        adrianNote: 'Pencerminan berurutan terhadap dua garis vertikal sejajar setara dengan translasi horizontal sejauh 2(5 - 1) = 8 satuan.',
+        claraNote: 'Sangat cerdik! Pelaku memakai sifat geometri untuk menyamarkan pergeseran.'
+      },
+      {
+        id: 6,
+        code: 'BUKTI #06',
+        title: 'Kompas Berporos P(2, 1)',
+        category: 'Rotasi',
+        location: 'Dermaga Kabut',
+        summary: 'Peta pelabuhan memiliki titik poros khusus di P(2, 1), bukan di titik asal O(0, 0).',
+        adrianNote: 'Kita harus menggeser koordinat relatif terhadap pusat P(2, 1) sebelum merotasikannya, lalu mengembalikannya lagi.',
+        claraNote: 'Koordinat P(2, 1) bertepatan dengan mercusuar tua di tepi teluk.'
+      },
+      {
+        id: 7,
+        code: 'BUKTI #07',
+        title: 'Pelat Kaca Bayangan Negatif',
+        category: 'Dilatasi',
+        location: 'Ruang Gelap Fotografi',
+        summary: 'Pelat negatif membalikkan posisi denah dengan faktor skala k = -2 terhadap pusat dilatasi.',
+        adrianNote: 'Faktor skala negatif membalikkan arah vektor posisi ke kuadran berlawanan sekaligus menggandakan jaraknya.',
+        claraNote: 'Setelah dibalik, tampak jelas siluet gedung arsip utama di pusat kota.'
+      },
+      {
+        id: 8,
+        code: 'BUKTI #08',
+        title: 'Segel Akhir Meridian Cipher',
+        category: 'Komposisi',
+        location: 'Ruang Brankas Bawah Tanah',
+        summary: 'Delapan potongan koordinat telah menyatu. Hanya tinggal satu rangkaian transformasi terakhir untuk membuka brankas!',
+        adrianNote: 'Kerja luar biasa, Rekan. Semua titik bukti kini membentuk kunci menuju THE FINAL TRANSFORMATION.',
+        claraNote: 'Mari kita selesaikan tantangan puncak dan amankan kembali peta koordinat rahasia tersebut!'
+      }
+    ];
+
+    const BADGES_DATA = [
+      { id: 'first_clue', title: 'First Clue', icon: '🔍', desc: 'Menemukan bukti pertama dalam investigasi.' },
+      { id: 'coord_detective', title: 'Coordinate Detective', icon: '🧭', desc: 'Menjawab benar 3 soal Translasi atau Dilatasi.' },
+      { id: 'reflection_master', title: 'Reflection Master', icon: '🪞', desc: 'Menjawab benar 3 soal Refleksi.' },
+      { id: 'rotation_expert', title: 'Rotation Expert', icon: '⚙️', desc: 'Menjawab benar 3 soal Rotasi.' },
+      { id: 'geometry_specialist', title: 'Geometry Specialist', icon: '📐', desc: 'Mengumpulkan seluruh 8 bukti investigasi.' },
+      { id: 'case_solved', title: 'Case Solved', icon: '🏛️', desc: 'Menaklukkan Final Boss & memecahkan kasus!' }
+    ];
+
+    const LEARNING_MATERIALS = [
+      {
+        id: 'translasi',
+        title: '1. Translasi (Pergeseran)',
+        subtitle: 'Perpindahan setiap titik pada bidang Kartesius dengan jarak dan arah tertentu.',
+        definition: 'Translasi adalah transformasi geometri yang memindahkan setiap titik pada suatu bangun dengan jarak dan arah yang tetap tanpa mengubah bentuk maupun ukurannya.',
+        formulaTitle: 'Rumus Translasi oleh T = (a, b)',
+        formulas: [
+          'Titik A(x, y) ditranslasikan oleh T = (a, b) → A\'(x + a, y + b)',
+          'Komposisi dua translasi berurutan: T₂ ∘ T₁ = (a₁ + a₂, b₁ + b₂)',
+          'Translasi kurva y = f(x) oleh T = (a, b): substitusikan x = x\' - a dan y = y\' - b'
+        ],
+        explanation: 'Bayangkan menggeser kaca pembesar di atas peta: jika a > 0 geser ke kanan, a < 0 ke kiri; jika b > 0 geser ke atas, b < 0 ke bawah.',
+        exampleQ: 'Titik A(-2, 3) ditranslasikan oleh T = (5, -4). Tentukan koordinat bayangan A\'!',
+        exampleSteps: [
+          'Diketahui titik awal A(x, y) = A(-2, 3) dan vektor translasi T = (5, -4).',
+          'Gunakan rumus A\'(x + a, y + b):',
+          'x\' = -2 + 5 = 3',
+          'y\' = 3 + (-4) = -1',
+          'Jadi, koordinat bayangannya adalah A\'(3, -1).'
+        ],
+        diagram: { type: 'translation', p1: [-2, 3], p2: [3, -1], label: 'T = (5, -4)' }
+      },
+      {
+        id: 'refleksi',
+        title: '2. Refleksi (Pencerminan)',
+        subtitle: 'Memindahkan titik dengan sifat bayangan cermin datar pada bidang Kartesius.',
+        definition: 'Refleksi adalah transformasi yang memindahkan setiap titik menggunakan sifat bayangan cermin: jarak titik asal ke cermin sama dengan jarak bayangan ke cermin, dan garis penghubungnya tegak lurus cermin.',
+        formulaTitle: 'Rumus Pencerminan Utama',
+        formulas: [
+          'Terhadap sumbu-X: A(x, y) → A\'(x, -y)',
+          'Terhadap sumbu-Y: A(x, y) → A\'(-x, y)',
+          'Terhadap garis y = x: A(x, y) → A\'(y, x)',
+          'Terhadap garis y = -x: A(x, y) → A\'(-y, -x)',
+          'Terhadap garis x = h: A(x, y) → A\'(2h - x, y)',
+          'Terhadap garis y = k: A(x, y) → A\'(x, 2k - y)'
+        ],
+        explanation: 'Saat dicerminkan terhadap sumbu-X, nilai x tetap sedangkan tanda y berlawanan. Saat dicerminkan terhadap garis y = x, posisi x dan y bertukar.',
+        exampleQ: 'Tentukan bayangan titik B(4, -2) jika dicerminkan terhadap garis y = x, kemudian dilanjutkan terhadap sumbu-Y!',
+        exampleSteps: [
+          'Langkah 1: Cerminkan B(4, -2) terhadap garis y = x → B\'(-2, 4).',
+          'Langkah 2: Cerminkan B\'(-2, 4) terhadap sumbu-Y → B\'\'(-(-2), 4) = B\'\'(2, 4).',
+          'Jadi, koordinat bayangan akhirnya adalah B\'\'(2, 4).'
+        ],
+        diagram: { type: 'reflection', p1: [4, -2], p2: [-2, 4], mirror: 'y = x' }
+      },
+      {
+        id: 'rotasi',
+        title: '3. Rotasi (Perputaran)',
+        subtitle: 'Memutar titik atau bangun terhadap titik pusat dengan sudut dan arah tertentu.',
+        definition: 'Rotasi adalah transformasi yang memutar setiap titik pada bidang sejauh sudut θ terhadap suatu titik pusat tertentu. Sudut positif (+) berarti berlawanan arah jarum jam, sedangkan negatif (-) searah jarum jam.',
+        formulaTitle: 'Rumus Rotasi Pusat O(0, 0) & Pusat P(a, b)',
+        formulas: [
+          'Rotasi +90° (atau -270°) pusat O(0, 0): A(x, y) → A\'(-y, x)',
+          'Rotasi -90° (atau +270°) pusat O(0, 0): A(x, y) → A\'(y, -x)',
+          'Rotasi ±180° pusat O(0, 0): A(x, y) → A\'(-x, -y)',
+          'Rotasi +90° pusat P(a, b): x\' - a = -(y - b) dan y\' - b = (x - a)'
+        ],
+        explanation: 'Jika pusat rotasi bukan di O(0, 0), kurangi koordinat titik dengan pusat P(a, b) terlebih dahulu, lakukan rotasi, lalu tambahkan kembali P(a, b).',
+        exampleQ: 'Titik C(5, 2) diputar sebesar +90° (berlawanan arah jarum jam) dengan pusat P(2, 1). Tentukan C\'!',
+        exampleSteps: [
+          'Geser titik C relatif terhadap pusat P(2, 1): (x - a, y - b) = (5 - 2, 2 - 1) = (3, 1).',
+          'Terapkan rumus rotasi +90°: (-y_rel, x_rel) = (-1, 3).',
+          'Kembalikan ke koordinat asal dengan menambah P(2, 1):',
+          'x\' = -1 + 2 = 1 dan y\' = 3 + 1 = 4.',
+          'Jadi, bayangannya adalah C\'(1, 4).'
+        ],
+        diagram: { type: 'rotation', p1: [5, 2], p2: [1, 4], center: [2, 1], label: '+90° pusat P(2,1)' }
+      },
+      {
+        id: 'dilatasi',
+        title: '4. Dilatasi (Perkalian Bangun)',
+        subtitle: 'Perbesaran atau pengecilan bangun berdasarkan titik pusat dan faktor skala k.',
+        definition: 'Dilatasi adalah transformasi yang mengubah ukuran (memperbesar atau memperkecil) suatu bangun geometri berdasarkan titik pusat tertentu dan faktor skala k, tanpa mengubah bentuk aslinya.',
+        formulaTitle: 'Rumus Dilatasi Faktor Skala k',
+        formulas: [
+          'Pusat O(0, 0) faktor skala k: A(x, y) → A\'(kx, ky)',
+          'Pusat P(a, b) faktor skala k: A(x, y) → A\'(a + k(x - a), b + k(y - b))',
+          'Luas bayangan bangun setelah dilatasi skala k: Luas\' = k² × Luas awal'
+        ],
+        explanation: 'Jika |k| > 1 bangun diperbesar; jika 0 < |k| < 1 bangun diperkecil; jika k < 0 arah bayangan berlawanan melewati pusat dilatasi.',
+        exampleQ: 'Titik D(4, -1) didilatasikan dengan pusat P(1, 2) dan faktor skala k = 2. Tentukan D\'!',
+        exampleSteps: [
+          'Gunakan rumus pusat P(1, 2) dengan k = 2:',
+          'x\' = 1 + 2(4 - 1) = 1 + 6 = 7',
+          'y\' = 2 + 2(-1 - 2) = 2 - 6 = -4',
+          'Jadi, koordinat bayangannya adalah D\'(7, -4).'
+        ],
+        diagram: { type: 'dilation', p1: [4, -1], p2: [7, -4], center: [1, 2], label: '[P(1,2), k=2]' }
+      },
+      {
+        id: 'komposisi',
+        title: '5. Komposisi Transformasi Geometri',
+        subtitle: 'Gabungan dua atau lebih transformasi yang dilakukan secara berurutan.',
+        definition: 'Komposisi transformasi adalah penerapan dua transformasi atau lebih secara berurutan. Penulisan T₂ ∘ T₁ bermakna transformasi T₁ dikerjakan terlebih dahulu, kemudian hasilnya dikenai transformasi T₂.',
+        formulaTitle: 'Aturan Urutan & Matriks Komposisi',
+        formulas: [
+          '(T₂ ∘ T₁)(A) = T₂(T₁(A)) → Kerjakan T₁ terlebih dahulu, baru T₂!',
+          'Jika M₁ dan M₂ adalah matriks transformasi linear, maka M_(T₂ ∘ T₁) = M₂ × M₁',
+          'Komposisi dua refleksi garis sejajar x = a lalu x = b → Translasi T = (2(b - a), 0)'
+        ],
+        explanation: 'Perhatikan urutan pengerjaan pada notasi komposisi: selalu kerjakan transformasi sebelah kanan (T₁) dahulu sebelum melanjutkan ke T₂.',
+        exampleQ: 'Titik E(3, -1) dicerminkan terhadap garis y = x, dilanjutkan rotasi +90° terhadap O(0, 0). Tentukan E\'\'!',
+        exampleSteps: [
+          'Transformasi 1 (Refleksi y = x): E(3, -1) → E\'(-1, 3).',
+          'Transformasi 2 (Rotasi +90° pusat O): E\'(-1, 3) → E\'\'(-3, -1).',
+          'Jadi, hasil akhir komposisi transformasi adalah E\'\'(-3, -1).'
+        ],
+        diagram: { type: 'composition', p1: [3, -1], p2: [-3, -1], mid: [-1, 3], label: 'Refl y=x → Rot +90°' }
+      }
+    ];
+
+    /* ============================================================================
+       4. BANK LENGKAP 50 SOAL PILIHAN GANDA (A–E) TERVERIFIKASI MATEMATIS
+    ============================================================================ */
+    const QUESTIONS_DB = [
+      // ==================== 15 SOAL EASY (10 POIN) ====================
+      {
+        id: 1, difficulty: 'Easy', points: 10, category: 'Translasi',
+        speaker: 'Adrian',
+        dialogue: 'Kita mulai dari jejak langkah pertama di peta. Hitung pergeseran titik ini dengan teliti.',
+        prompt: 'Titik A(3, -2) ditranslasikan oleh T = (-4, 5). Koordinat bayangan titik A\' adalah ....',
+        options: ['(-1, 3)', '(7, -7)', '(-1, -7)', '(1, 3)', '(-7, 3)'],
+        correctIndex: 0,
+        explanation: 'Rumus translasi: A\'(x + a, y + b) = A\'(3 + (-4), -2 + 5) = A\'(-1, 3).',
+        diagram: { type: 'translation', p1: [3, -2], p2: [-1, 3], label: 'T = (-4, 5)' }
+      },
+      {
+        id: 2, difficulty: 'Easy', points: 10, category: 'Translasi',
+        speaker: 'Clara',
+        dialogue: 'Pelaku memindahkan titik sandi dari P ke P\'. Berapa komponen vektor pergeserannya?',
+        prompt: 'Diketahui titik P(2, 5) bergeser ke posisi P\'(-1, 8). Vektor translasi T yang memindahkan titik P adalah ....',
+        options: ['T = (3, -3)', 'T = (-3, 3)', 'T = (1, 13)', 'T = (-3, -3)', 'T = (3, 3)'],
+        correctIndex: 1,
+        explanation: 'T = P\' - P = (-1 - 2, 8 - 5) = (-3, 3).',
+        diagram: { type: 'translation', p1: [2, 5], p2: [-1, 8], label: 'T = (-3, 3)' }
+      },
+      {
+        id: 3, difficulty: 'Easy', points: 10, category: 'Translasi',
+        speaker: 'Adrian',
+        dialogue: 'Dua kali perpindahan beruntun dapat digabung menjadi satu vektor tunggal.',
+        prompt: 'Titik K(-4, 1) ditranslasikan oleh T₁ = (2, 3) kemudian dilanjutkan oleh T₂ = (5, -2). Bayangan akhir titik K adalah ....',
+        options: ['(3, 2)', '(-1, 6)', '(3, 6)', '(11, 2)', '(-3, 2)'],
+        correctIndex: 0,
+        explanation: 'T_total = T₁ + T₂ = (2 + 5, 3 + (-2)) = (7, 1). Maka K\'\'(-4 + 7, 1 + 1) = (3, 2).',
+        diagram: { type: 'translation', p1: [-4, 1], p2: [3, 2], label: 'T_total = (7, 1)' }
+      },
+      {
+        id: 4, difficulty: 'Easy', points: 10, category: 'Translasi',
+        speaker: 'Clara',
+        dialogue: 'Perhatikan tanda negatif pada vektor translasi berikut agar tidak keliru.',
+        prompt: 'Bayangan titik M(6, -4) oleh translasi T = (-8, -3) adalah ....',
+        options: ['(2, -7)', '(-2, -1)', '(-2, -7)', '(14, -7)', '(-14, -1)'],
+        correctIndex: 2,
+        explanation: 'M\'(6 + (-8), -4 + (-3)) = M\'(-2, -7).',
+        diagram: { type: 'translation', p1: [6, -4], p2: [-2, -7], label: 'T = (-8, -3)' }
+      },
+      {
+        id: 5, difficulty: 'Easy', points: 10, category: 'Refleksi',
+        speaker: 'Clara',
+        dialogue: 'Cermin datar horizontal ini membalikkan posisi vertikal titik bukti.',
+        prompt: 'Bayangan titik B(4, -7) jika dicerminkan terhadap sumbu-X adalah ....',
+        options: ['(-4, -7)', '(4, 7)', '(-4, 7)', '(-7, 4)', '(7, -4)'],
+        correctIndex: 1,
+        explanation: 'Pencerminan terhadap sumbu-X mengubah A(x, y) menjadi A\'(x, -y). Maka B(4, -7) → B\'(4, 7).',
+        diagram: { type: 'reflection', p1: [4, -7], p2: [4, 7], mirror: 'sumbu-X' }
+      },
+      {
+        id: 6, difficulty: 'Easy', points: 10, category: 'Refleksi',
+        speaker: 'Adrian',
+        dialogue: 'Sekarang cermin diletakkan tepat pada sumbu vertikal Y.',
+        prompt: 'Titik C(-5, 3) dicerminkan terhadap sumbu-Y. Koordinat bayangan C\' adalah ....',
+        options: ['(-5, -3)', '(5, -3)', '(3, -5)', '(5, 3)', '(-3, 5)'],
+        correctIndex: 3,
+        explanation: 'Pencerminan terhadap sumbu-Y mengubah A(x, y) menjadi A\'(-x, y). Maka C(-5, 3) → C\'(5, 3).',
+        diagram: { type: 'reflection', p1: [-5, 3], p2: [5, 3], mirror: 'sumbu-Y' }
+      },
+      {
+        id: 7, difficulty: 'Easy', points: 10, category: 'Refleksi',
+        speaker: 'Clara',
+        dialogue: 'Garis diagonal y = x merupakan sumbu simetri klasik dalam sandi geometri.',
+        prompt: 'Hasil pencerminan titik D(2, -6) terhadap garis y = x adalah ....',
+        options: ['(-2, 6)', '(6, -2)', '(-6, 2)', '(2, 6)', '(-6, -2)'],
+        correctIndex: 2,
+        explanation: 'Refleksi terhadap garis y = x menukar absis dan ordinat: A(x, y) → A\'(y, x), sehingga D(2, -6) → D\'(-6, 2).',
+        diagram: { type: 'reflection', p1: [2, -6], p2: [-6, 2], mirror: 'y = x' }
+      },
+      {
+        id: 8, difficulty: 'Easy', points: 10, category: 'Refleksi',
+        speaker: 'Adrian',
+        dialogue: 'Hati-hati dengan garis y = -x; selain bertukar posisi, tandanya juga berlawanan.',
+        prompt: 'Bayangan titik E(-3, -8) setelah dicerminkan terhadap garis y = -x adalah ....',
+        options: ['(8, 3)', '(-8, -3)', '(3, 8)', '(-3, 8)', '(8, -3)'],
+        correctIndex: 0,
+        explanation: 'Refleksi terhadap y = -x mengubah A(x, y) → A\'(-y, -x). Maka E(-3, -8) → E\'(8, 3).',
+        diagram: { type: 'reflection', p1: [-3, -8], p2: [8, 3], mirror: 'y = -x' }
+      },
+      {
+        id: 9, difficulty: 'Easy', points: 10, category: 'Rotasi',
+        speaker: 'Adrian',
+        dialogue: 'Sudut +90° berarti memutar berlawanan arah jarum jam terhadap titik pusat O(0, 0).',
+        prompt: 'Titik F(2, 5) dirotasikan sebesar +90° dengan pusat O(0, 0). Koordinat bayangan F\' adalah ....',
+        options: ['(5, -2)', '(-2, -5)', '(-5, 2)', '(5, 2)', '(-5, -2)'],
+        correctIndex: 2,
+        explanation: 'Rotasi +90° terhadap O(0, 0) mengubah (x, y) menjadi (-y, x). Jadi F(2, 5) → F\'(-5, 2).',
+        diagram: { type: 'rotation', p1: [2, 5], p2: [-5, 2], center: [0, 0], label: '+90°' }
+      },
+      {
+        id: 10, difficulty: 'Easy', points: 10, category: 'Rotasi',
+        speaker: 'Clara',
+        dialogue: 'Tanda minus pada sudut -90° menunjukkan putaran searah jarum jam.',
+        prompt: 'Bayangan titik G(-4, 3) akibat rotasi -90° terhadap titik asal O(0, 0) adalah ....',
+        options: ['(-3, -4)', '(3, 4)', '(4, -3)', '(3, -4)', '(-3, 4)'],
+        correctIndex: 1,
+        explanation: 'Rotasi -90° terhadap O(0, 0) memetakan (x, y) → (y, -x). Maka G(-4, 3) → G\'(3, 4).',
+        diagram: { type: 'rotation', p1: [-4, 3], p2: [3, 4], center: [0, 0], label: '-90°' }
+      },
+      {
+        id: 11, difficulty: 'Easy', points: 10, category: 'Rotasi',
+        speaker: 'Adrian',
+        dialogue: 'Putaran setengah lingkaran penuh (180°) membalikkan kedua tanda koordinat.',
+        prompt: 'Titik H(6, -1) diputar sejauh 180° dengan pusat O(0, 0). Koordinat bayangannya adalah ....',
+        options: ['(-1, 6)', '(-6, 1)', '(1, -6)', '(-6, -1)', '(6, 1)'],
+        correctIndex: 1,
+        explanation: 'Rotasi 180° terhadap O(0, 0) mengubah (x, y) → (-x, -y). Maka H(6, -1) → H\'(-6, 1).',
+        diagram: { type: 'rotation', p1: [6, -1], p2: [-6, 1], center: [0, 0], label: '180°' }
+      },
+      {
+        id: 12, difficulty: 'Easy', points: 10, category: 'Rotasi',
+        speaker: 'Clara',
+        dialogue: 'Ingat bahwa rotasi +270° memiliki posisi akhir yang sama dengan rotasi -90°.',
+        prompt: 'Hasil rotasi titik J(3, -4) sebesar +270° terhadap pusat O(0, 0) adalah ....',
+        options: ['(4, 3)', '(-4, -3)', '(-3, 4)', '(4, -3)', '(-4, 3)'],
+        correctIndex: 1,
+        explanation: 'Rotasi +270° ekuivalen dengan rotasi -90°: (x, y) → (y, -x). Maka J(3, -4) → J\'(-4, -3).',
+        diagram: { type: 'rotation', p1: [3, -4], p2: [-4, -3], center: [0, 0], label: '+270°' }
+      },
+      {
+        id: 13, difficulty: 'Easy', points: 10, category: 'Dilatasi',
+        speaker: 'Clara',
+        dialogue: 'Gunakan lensa pembesar dengan pusat O(0, 0) dan faktor skala k = 2.',
+        prompt: 'Titik K(-3, 4) didilatasikan terhadap pusat O(0, 0) dengan faktor skala k = 2. Bayangan K\' adalah ....',
+        options: ['(-1, 6)', '(-6, 8)', '(6, -8)', '(-6, 4)', '(-3, 8)'],
+        correctIndex: 1,
+        explanation: 'Dilatasi [O, k] memetakan (x, y) → (kx, ky). Maka K\'(2 × (-3), 2 × 4) = K\'(-6, 8).',
+        diagram: { type: 'dilation', p1: [-3, 4], p2: [-6, 8], center: [0, 0], label: '[O, k=2]' }
+      },
+      {
+        id: 14, difficulty: 'Easy', points: 10, category: 'Dilatasi',
+        speaker: 'Adrian',
+        dialogue: 'Faktor skala pecahan akan memperkecil jarak titik terhadap pusat dilatasi.',
+        prompt: 'Bayangan titik L(6, -9) oleh dilatasi [O, 1/3] adalah ....',
+        options: ['(2, -3)', '(18, -27)', '(-2, 3)', '(3, -3)', '(2, 3)'],
+        correctIndex: 0,
+        explanation: 'L\'((1/3) × 6, (1/3) × (-9)) = L\'(2, -3).',
+        diagram: { type: 'dilation', p1: [6, -9], p2: [2, -3], center: [0, 0], label: '[O, k=1/3]' }
+      },
+      {
+        id: 15, difficulty: 'Easy', points: 10, category: 'Dilatasi',
+        speaker: 'Clara',
+        dialogue: 'Faktor skala negatif membalikkan arah posisi titik melewati titik asal O.',
+        prompt: 'Koordinat bayangan titik N(2, -3) setelah didilatasikan oleh [O, -3] adalah ....',
+        options: ['(-6, -9)', '(6, -9)', '(-6, 9)', '(-1, 0)', '(6, 9)'],
+        correctIndex: 2,
+        explanation: 'N\'(-3 × 2, -3 × (-3)) = N\'(-6, 9).',
+        diagram: { type: 'dilation', p1: [2, -3], p2: [-6, 9], center: [0, 0], label: '[O, k=-3]' }
+      },
+
+      // ==================== 15 SOAL MEDIUM (20 POIN) ====================
+      {
+        id: 16, difficulty: 'Medium', points: 20, category: 'Translasi',
+        speaker: 'Adrian',
+        dialogue: 'Kali ini kita mencari posisi awal titik sebelum pelaku menggesernya.',
+        prompt: 'Titik A\'(5, -2) adalah bayangan titik A setelah ditranslasikan oleh T = (-3, 4). Koordinat titik asal A adalah ....',
+        options: ['(2, 2)', '(8, -6)', '(-8, 6)', '(8, 2)', '(2, -6)'],
+        correctIndex: 1,
+        explanation: 'x + (-3) = 5 → x = 8, dan y + 4 = -2 → y = -6. Jadi titik asal A(8, -6).',
+        diagram: { type: 'translation', p1: [8, -6], p2: [5, -2], label: 'T = (-3, 4)' }
+      },
+      {
+        id: 17, difficulty: 'Medium', points: 20, category: 'Translasi',
+        speaker: 'Clara',
+        dialogue: 'Substitusikan x = x\' - a dan y = y\' - b ke dalam persamaan garis lurus tersebut.',
+        prompt: 'Persamaan bayangan garis 2x - 3y + 6 = 0 oleh translasi T = (2, -1) adalah ....',
+        options: ['2x - 3y - 1 = 0', '2x - 3y + 13 = 0', '2x - 3y + 5 = 0', '2x - 3y - 7 = 0', '2x + 3y - 1 = 0'],
+        correctIndex: 0,
+        explanation: 'x\' = x + 2 → x = x\' - 2; y\' = y - 1 → y = y\' + 1. Substitusi: 2(x\' - 2) - 3(y\' + 1) + 6 = 0 → 2x\' - 4 - 3y\' - 3 + 6 = 0 → 2x - 3y - 1 = 0.',
+        diagram: { type: 'translation', p1: [0, 2], p2: [2, 1], label: 'Geser Garis T=(2,-1)' }
+      },
+      {
+        id: 18, difficulty: 'Medium', points: 20, category: 'Translasi',
+        speaker: 'Adrian',
+        dialogue: 'Pusat lingkaran ikut berpindah sesuai vektor translasi, sedangkan jari-jarinya tetap.',
+        prompt: 'Lingkaran (x - 1)² + (y + 2)² = 9 ditranslasikan oleh T = (4, 3). Pusat lingkaran bayangannya berada di ....',
+        options: ['(5, 1)', '(-3, -5)', '(5, -1)', '(3, 5)', '(-5, 1)'],
+        correctIndex: 0,
+        explanation: 'Pusat awal lingkaran adalah P(1, -2). Setelah translasi T = (4, 3), pusat bayangan menjadi P\'(1 + 4, -2 + 3) = P\'(5, 1).',
+        diagram: { type: 'translation', p1: [1, -2], p2: [5, 1], label: 'Pusat P(1,-2) → P\'(5,1)' }
+      },
+      {
+        id: 19, difficulty: 'Medium', points: 20, category: 'Translasi',
+        speaker: 'Clara',
+        dialogue: 'Selesaikan persamaan aljabar dari komponen vektor T = (a, b) ini.',
+        prompt: 'Titik P(2a, b + 1) ditranslasikan oleh T = (3, -4) menghasilkan bayangan P\'(9, -1). Nilai dari a + b adalah ....',
+        options: ['3', '5', '7', '4', '6'],
+        correctIndex: 1,
+        explanation: '2a + 3 = 9 → 2a = 6 → a = 3. Lalu (b + 1) - 4 = -1 → b - 3 = -1 → b = 2. Maka a + b = 3 + 2 = 5.',
+        diagram: { type: 'translation', p1: [6, 3], p2: [9, -1], label: 'T = (3, -4)' }
+      },
+      {
+        id: 20, difficulty: 'Medium', points: 20, category: 'Refleksi',
+        speaker: 'Adrian',
+        dialogue: 'Cermin diletakkan sejajar sumbu-Y pada garis x = 6. Gunakan rumus x\' = 2h - x.',
+        prompt: 'Bayangan titik P(3, 5) jika dicerminkan terhadap garis x = 6 adalah ....',
+        options: ['(9, 5)', '(3, 7)', '(15, 5)', '(-9, 5)', '(9, -5)'],
+        correctIndex: 0,
+        explanation: 'Refleksi terhadap x = h: P\'(2h - x, y) = P\'(2(6) - 3, 5) = P\'(9, 5).',
+        diagram: { type: 'reflection', p1: [3, 5], p2: [9, 5], mirror: 'x = 6' }
+      },
+      {
+        id: 21, difficulty: 'Medium', points: 20, category: 'Refleksi',
+        speaker: 'Clara',
+        dialogue: 'Garis cermin horizontal berada di y = -1. Perhatikan perubahan koordinat y-nya.',
+        prompt: 'Koordinat bayangan titik Q(-2, 4) setelah dicerminkan terhadap garis y = -1 adalah ....',
+        options: ['(-2, -6)', '(0, 4)', '(-2, -2)', '(-2, 2)', '(2, -6)'],
+        correctIndex: 0,
+        explanation: 'Refleksi terhadap y = k: Q\'(x, 2k - y) = Q\'(-2, 2(-1) - 4) = Q\'(-2, -6).',
+        diagram: { type: 'reflection', p1: [-2, 4], p2: [-2, -6], mirror: 'y = -1' }
+      },
+      {
+        id: 22, difficulty: 'Medium', points: 20, category: 'Refleksi',
+        speaker: 'Adrian',
+        dialogue: 'Untuk mencerminkan garis terhadap sumbu-X, ganti setiap y menjadi -y.',
+        prompt: 'Bayangan garis y = 2x - 3 jika dicerminkan terhadap sumbu-X adalah ....',
+        options: ['y = -2x - 3', 'y = 2x + 3', 'y = -2x + 3', 'x = 2y - 3', 'y = -2x'],
+        correctIndex: 2,
+        explanation: 'Refleksi sumbu-X: y\' = -y → y = -y\'. Substitusi: -y\' = 2x\' - 3 → y = -2x + 3.',
+        diagram: { type: 'reflection', p1: [2, 1], p2: [2, -1], mirror: 'sumbu-X' }
+      },
+      {
+        id: 23, difficulty: 'Medium', points: 20, category: 'Refleksi',
+        speaker: 'Clara',
+        dialogue: 'Pencerminan terhadap titik pusat M(a, b) menjadikan M sebagai titik tengah antara R dan R\'.',
+        prompt: 'Bayangan titik R(4, -2) jika dicerminkan terhadap titik M(1, 3) adalah ....',
+        options: ['(-2, 8)', '(2, -8)', '(-3, 4)', '(6, -7)', '(-2, 4)'],
+        correctIndex: 0,
+        explanation: 'Refleksi terhadap titik M(a, b): R\'(2a - x, 2b - y) = R\'(2(1) - 4, 2(3) - (-2)) = R\'(-2, 8).',
+        diagram: { type: 'reflection', p1: [4, -2], p2: [-2, 8], mirror: 'Titik M(1, 3)' }
+      },
+      {
+        id: 24, difficulty: 'Medium', points: 20, category: 'Rotasi',
+        speaker: 'Adrian',
+        dialogue: 'Pusat rotasi bergeser ke P(2, 1). Kurangkan dulu koordinat A dengan pusat P.',
+        prompt: 'Titik A(5, 2) diputar sebesar +90° berlawanan arah jarum jam dengan pusat P(2, 1). Koordinat bayangan A\' adalah ....',
+        options: ['(1, 4)', '(3, -2)', '(-1, 4)', '(1, -2)', '(4, 1)'],
+        correctIndex: 0,
+        explanation: 'x\' - 2 = -(2 - 1) = -1 → x\' = 1; y\' - 1 = (5 - 2) = 3 → y\' = 4. Jadi A\'(1, 4).',
+        diagram: { type: 'rotation', p1: [5, 2], p2: [1, 4], center: [2, 1], label: '+90° pusat P(2,1)' }
+      },
+      {
+        id: 25, difficulty: 'Medium', points: 20, category: 'Rotasi',
+        speaker: 'Clara',
+        dialogue: 'Kali ini arah putarannya -90° (searah jarum jam) mengelilingi P(1, 2).',
+        prompt: 'Bayangan titik B(4, -1) setelah dirotasikan -90° dengan pusat P(1, 2) adalah ....',
+        options: ['(-2, -1)', '(4, 5)', '(-2, 5)', '(2, -1)', '(-1, -2)'],
+        correctIndex: 0,
+        explanation: 'Relatif terhadap P(1, 2): (4 - 1, -1 - 2) = (3, -3). Rotasi -90° → (-3, -3). Tambah P(1, 2) → (-3 + 1, -3 + 2) = (-2, -1).',
+        diagram: { type: 'rotation', p1: [4, -1], p2: [-2, -1], center: [1, 2], label: '-90° pusat P(1,2)' }
+      },
+      {
+        id: 26, difficulty: 'Medium', points: 20, category: 'Rotasi',
+        speaker: 'Adrian',
+        dialogue: 'Rotasi 180° terhadap pusat P(a, b) selalu menghasilkan (2a - x, 2b - y).',
+        prompt: 'Titik C(-3, 4) dirotasikan sejauh 180° dengan pusat P(2, -1). Bayangan C\' adalah ....',
+        options: ['(7, -6)', '(-7, 6)', '(1, 2)', '(7, -2)', '(-1, -6)'],
+        correctIndex: 0,
+        explanation: 'x\' = 2(2) - (-3) = 7 dan y\' = 2(-1) - 4 = -6. Jadi C\'(7, -6).',
+        diagram: { type: 'rotation', p1: [-3, 4], p2: [7, -6], center: [2, -1], label: '180° pusat P(2,-1)' }
+      },
+      {
+        id: 27, difficulty: 'Medium', points: 20, category: 'Rotasi',
+        speaker: 'Clara',
+        dialogue: 'Amati posisi titik awal pada sumbu-X positif dan bayangannya pada sumbu-Y negatif.',
+        prompt: 'Titik A(3, 0) dirotasikan dengan pusat O(0, 0) sehingga bayangannya berada di A\'(0, -3). Sudut rotasi yang sesuai adalah ....',
+        options: ['+90°', '-90°', '180°', '+45°', '-180°'],
+        correctIndex: 1,
+        explanation: 'Dari (3, 0) ke (0, -3) bergerak searah jarum jam sebesar 90°, yaitu sudut -90° (atau +270°).',
+        diagram: { type: 'rotation', p1: [3, 0], p2: [0, -3], center: [0, 0], label: 'Sudut θ = ?' }
+      },
+      {
+        id: 28, difficulty: 'Medium', points: 20, category: 'Dilatasi',
+        speaker: 'Adrian',
+        dialogue: 'Gunakan rumus dilatasi dengan pusat P(a, b): x\' = a + k(x - a).',
+        prompt: 'Titik A(4, -2) didilatasikan dengan pusat P(1, 2) dan faktor skala k = 3. Koordinat bayangan A\' adalah ....',
+        options: ['(10, -10)', '(12, -6)', '(10, -6)', '(9, -10)', '(7, -6)'],
+        correctIndex: 0,
+        explanation: 'x\' = 1 + 3(4 - 1) = 10; y\' = 2 + 3(-2 - 2) = 2 - 12 = -10. Jadi A\'(10, -10).',
+        diagram: { type: 'dilation', p1: [4, -2], p2: [10, -10], center: [1, 2], label: '[P(1,2), k=3]' }
+      },
+      {
+        id: 29, difficulty: 'Medium', points: 20, category: 'Dilatasi',
+        speaker: 'Clara',
+        dialogue: 'Skala k = -1/2 akan membalik arah sekaligus memperkecil jarak menjadi setengahnya.',
+        prompt: 'Bayangan titik B(-4, 7) oleh dilatasi dengan pusat P(2, 1) dan faktor skala k = -1/2 adalah ....',
+        options: ['(5, -2)', '(-1, 4)', '(5, 4)', '(3, -2)', '(-5, 2)'],
+        correctIndex: 0,
+        explanation: 'x\' = 2 + (-1/2)(-4 - 2) = 2 + 3 = 5; y\' = 1 + (-1/2)(7 - 1) = 1 - 3 = -2. Jadi B\'(5, -2).',
+        diagram: { type: 'dilation', p1: [-4, 7], p2: [5, -2], center: [2, 1], label: '[P(2,1), k=-1/2]' }
+      },
+      {
+        id: 30, difficulty: 'Medium', points: 20, category: 'Dilatasi',
+        speaker: 'Adrian',
+        dialogue: 'Ingat sifat luas bangun hasil dilatasi: Luas bayangan selalu dikalikan k².',
+        prompt: 'Sebuah segitiga memiliki luas 8 satuan luas. Jika segitiga tersebut didilatasikan dengan faktor skala k = -3, maka luas bayangannya adalah ....',
+        options: ['24 satuan luas', '72 satuan luas', '36 satuan luas', '64 satuan luas', '48 satuan luas'],
+        correctIndex: 1,
+        explanation: 'Luas\' = k² × Luas awal = (-3)² × 8 = 9 × 8 = 72 satuan luas.',
+        diagram: { type: 'dilation', p1: [2, 2], p2: [-6, -6], center: [0, 0], label: 'Luas\' = k² × Luas' }
+      },
+
+      // ==================== 15 SOAL HARD (30 POIN) ====================
+      {
+        id: 31, difficulty: 'Hard', points: 30, category: 'Translasi',
+        speaker: 'Adrian',
+        dialogue: 'Kurva parabola ini memuat jejak lintasan pelarian. Substitusikan bentuk translasinya dengan cermat.',
+        prompt: 'Persamaan bayangan parabola y = x² - 4x + 5 setelah ditranslasikan oleh T = (-2, 3) adalah ....',
+        options: ['y = x² + 8', 'y = x² - 8x + 20', 'y = x² + 4', 'y = x² - 4x + 8', 'y = x² + 4x + 8'],
+        correctIndex: 2,
+        explanation: 'x = x\' + 2 dan y = y\' - 3. Substitusi: y\' - 3 = (x\' + 2)² - 4(x\' + 2) + 5 → y\' - 3 = x\'² + 4x\' + 4 - 4x\' - 8 + 5 → y\' - 3 = x\'² + 1 → y = x² + 4.',
+        diagram: { type: 'translation', p1: [2, 1], p2: [0, 4], label: 'Puncak (2,1) → (0,4)' }
+      },
+      {
+        id: 32, difficulty: 'Hard', points: 30, category: 'Translasi',
+        speaker: 'Clara',
+        dialogue: 'Pilih salah satu titik uji pada garis awal untuk menemukan vektor translasi yang tepat.',
+        prompt: 'Garis 3x + 2y = 6 digeser oleh translasi T = (a, 3) sehingga menghasilkan garis bayangan 3x + 2y = 18. Nilai a adalah ....',
+        options: ['1', '2', '3', '4', '6'],
+        correctIndex: 1,
+        explanation: 'Ambil titik (2, 0) pada 3x + 2y = 6. Bayangannya (2 + a, 3) terletak pada 3x + 2y = 18 → 3(2 + a) + 2(3) = 18 → 6 + 3a + 6 = 18 → 3a = 6 → a = 2.',
+        diagram: { type: 'translation', p1: [2, 0], p2: [4, 3], label: 'T = (2, 3)' }
+      },
+      {
+        id: 33, difficulty: 'Hard', points: 30, category: 'Translasi',
+        speaker: 'Adrian',
+        dialogue: 'Bandingkan posisi pusat lingkaran awal dengan pusat lingkaran tujuan.',
+        prompt: 'Lingkaran (x + 2)² + (y - 3)² = 16 ditranslasikan oleh T sehingga pusatnya berpindah ke titik (3, -1). Vektor translasi T adalah ....',
+        options: ['T = (5, -4)', 'T = (1, 2)', 'T = (-5, 4)', 'T = (5, 4)', 'T = (1, -4)'],
+        correctIndex: 0,
+        explanation: 'Pusat awal (-2, 3) berpindah ke (3, -1). Maka T = (3 - (-2), -1 - 3) = (5, -4).',
+        diagram: { type: 'translation', p1: [-2, 3], p2: [3, -1], label: 'T = (5, -4)' }
+      },
+      {
+        id: 34, difficulty: 'Hard', points: 30, category: 'Refleksi',
+        speaker: 'Clara',
+        dialogue: 'Dua cermin sejajar vertikal x = 1 dan x = 5 menghasilkan pergeseran sejauh 2(5 - 1).',
+        prompt: 'Titik A(2, -3) dicerminkan terhadap garis x = 1, kemudian bayangannya dicerminkan lagi terhadap garis x = 5. Koordinat akhir titik A adalah ....',
+        options: ['(10, -3)', '(6, -3)', '(8, -3)', '(-6, -3)', '(10, 3)'],
+        correctIndex: 0,
+        explanation: 'Cermin 1 (x = 1): A\'(2(1) - 2, -3) = (0, -3). Cermin 2 (x = 5): A\'\'(2(5) - 0, -3) = (10, -3).',
+        diagram: { type: 'reflection', p1: [2, -3], p2: [10, -3], mirror: 'x = 1 lalu x = 5' }
+      },
+      {
+        id: 35, difficulty: 'Hard', points: 30, category: 'Refleksi',
+        speaker: 'Adrian',
+        dialogue: 'Refleksi garis terhadap y = x cukup menukar variabel x dan y pada persamaan garis.',
+        prompt: 'Persamaan bayangan garis 3x - y + 4 = 0 setelah dicerminkan terhadap garis y = x adalah ....',
+        options: ['x - 3y + 4 = 0', '3y - x - 4 = 0', 'x + 3y + 4 = 0', '-3x + y + 4 = 0', 'x - 3y - 4 = 0'],
+        correctIndex: 4,
+        explanation: 'Refleksi garis y = x: x\' = y dan y\' = x. Substitusi ke 3x - y + 4 = 0 menjadi 3y\' - x\' + 4 = 0 → dikali (-1) menghasilkan x - 3y - 4 = 0.',
+        diagram: { type: 'reflection', p1: [0, 4], p2: [4, 0], mirror: 'y = x' }
+      },
+      {
+        id: 36, difficulty: 'Hard', points: 30, category: 'Refleksi',
+        speaker: 'Clara',
+        dialogue: 'Kerjakan dua tahap refleksi ini secara berurutan agar tidak tertukar.',
+        prompt: 'Titik B(-1, 4) dicerminkan terhadap garis y = -x, lalu dilanjutkan pencerminan terhadap garis y = 2. Koordinat bayangan akhirnya adalah ....',
+        options: ['(-4, 3)', '(4, 3)', '(-4, 1)', '(4, -1)', '(-1, 0)'],
+        correctIndex: 0,
+        explanation: 'Tahap 1 (y = -x): B(-1, 4) → B\'(-4, 1). Tahap 2 (y = 2): B\'\'(-4, 2(2) - 1) = B\'\'(-4, 3).',
+        diagram: { type: 'reflection', p1: [-1, 4], p2: [-4, 3], mirror: 'y = -x lalu y = 2' }
+      },
+      {
+        id: 37, difficulty: 'Hard', points: 30, category: 'Rotasi',
+        speaker: 'Adrian',
+        dialogue: 'Untuk rotasi +90° pusat O(0, 0), berlaku x\' = -y dan y\' = x sehingga x = y\' dan y = -x\'.',
+        prompt: 'Bayangan garis x - 2y + 4 = 0 oleh rotasi +90° dengan pusat O(0, 0) adalah ....',
+        options: ['2x + y + 4 = 0', '2x - y + 4 = 0', 'x + 2y + 4 = 0', '-2x + y + 4 = 0', '2x + y - 4 = 0'],
+        correctIndex: 0,
+        explanation: 'x\' = -y → y = -x\' dan y\' = x → x = y\'. Substitusi: y\' - 2(-x\') + 4 = 0 → 2x + y + 4 = 0.',
+        diagram: { type: 'rotation', p1: [-4, 0], p2: [0, -4], center: [0, 0], label: 'Rotasi Garis +90°' }
+      },
+      {
+        id: 38, difficulty: 'Hard', points: 30, category: 'Rotasi',
+        speaker: 'Clara',
+        dialogue: 'Pada rotasi 180°, pusat rotasi P(a, b) merupakan titik tengah tepat di antara A dan A\'.',
+        prompt: 'Titik A(3, 5) dirotasikan 180° dengan pusat P(a, b) menghasilkan bayangan A\'(-1, 1). Nilai a + b adalah ....',
+        options: ['2', '3', '4', '5', '6'],
+        correctIndex: 2,
+        explanation: 'a = (3 + (-1))/2 = 1 dan b = (5 + 1)/2 = 3. Jadi pusat P(1, 3), sehingga a + b = 1 + 3 = 4.',
+        diagram: { type: 'rotation', p1: [3, 5], p2: [-1, 1], center: [1, 3], label: 'Pusat P(1,3)' }
+      },
+      {
+        id: 39, difficulty: 'Hard', points: 30, category: 'Rotasi',
+        speaker: 'Adrian',
+        dialogue: 'Gabungan rotasi pusat P(2, -1) diikuti translasi vektor. Hitung satu per satu!',
+        prompt: 'Titik C(6, 2) diputar -90° terhadap pusat P(2, -1), kemudian ditranslasikan oleh T = (1, 4). Koordinat akhir titik C adalah ....',
+        options: ['(6, -1)', '(5, -5)', '(6, -5)', '(4, 3)', '(0, 7)'],
+        correctIndex: 0,
+        explanation: 'Rotasi -90° pusat P(2, -1): relatif (4, 3) → (3, -4) → tambah P(2, -1) menjadi (5, -5). Translasi T = (1, 4) → (6, -1).',
+        diagram: { type: 'rotation', p1: [6, 2], p2: [6, -1], center: [2, -1], label: 'Rot -90° + T(1,4)' }
+      },
+      {
+        id: 40, difficulty: 'Hard', points: 30, category: 'Dilatasi',
+        speaker: 'Clara',
+        dialogue: 'Kita memiliki bayangan A\' dan harus melacak kembali titik asal A sebelum didilatasi.',
+        prompt: 'Bayangan titik A oleh dilatasi dengan pusat P(2, -1) dan faktor skala k = 4 adalah A\'(14, -9). Koordinat titik asal A adalah ....',
+        options: ['(5, -3)', '(3, -2)', '(6, -3)', '(5, -2)', '(4, -3)'],
+        correctIndex: 0,
+        explanation: '14 = 2 + 4(x - 2) → 12 = 4(x - 2) → x = 5. Lalu -9 = -1 + 4(y + 1) → -8 = 4(y + 1) → y = -3. Jadi A(5, -3).',
+        diagram: { type: 'dilation', p1: [5, -3], p2: [14, -9], center: [2, -1], label: '[P(2,-1), k=4]' }
+      },
+      {
+        id: 41, difficulty: 'Hard', points: 30, category: 'Dilatasi',
+        speaker: 'Adrian',
+        dialogue: 'Pada dilatasi garis terhadap O(0, 0) dengan skala k, gradien tetap dan konstanta dikalikan k.',
+        prompt: 'Persamaan bayangan garis 2x + y - 6 = 0 setelah didilatasikan oleh [O, 3] adalah ....',
+        options: ['2x + y - 18 = 0', '2x + y - 2 = 0', '6x + 3y - 6 = 0', '2x + y + 18 = 0', '2x - y - 18 = 0'],
+        correctIndex: 0,
+        explanation: 'x\' = 3x → x = x\'/3 dan y\' = 3y → y = y\'/3. Substitusi: 2(x\'/3) + (y\'/3) - 6 = 0 → kali 3 → 2x + y - 18 = 0.',
+        diagram: { type: 'dilation', p1: [3, 0], p2: [9, 0], center: [0, 0], label: '[O, k=3]' }
+      },
+      {
+        id: 42, difficulty: 'Hard', points: 30, category: 'Dilatasi',
+        speaker: 'Clara',
+        dialogue: 'Bandingkan vektor PA\' terhadap vektor PA untuk menemukan nilai skala k.',
+        prompt: 'Titik A(1, 4) didilatasikan dengan pusat P(-1, 2) sehingga bayangannya menjadi A\'(-5, -2). Faktor skala k adalah ....',
+        options: ['2', '-2', '3', '-3', '-1/2'],
+        correctIndex: 1,
+        explanation: 'x\' - a = k(x - a) → -5 - (-1) = k(1 - (-1)) → -4 = 2k → k = -2.',
+        diagram: { type: 'dilation', p1: [1, 4], p2: [-5, -2], center: [-1, 2], label: 'Cari nilai k' }
+      },
+      {
+        id: 43, difficulty: 'Hard', points: 30, category: 'Komposisi',
+        speaker: 'Adrian',
+        dialogue: 'Ingat aturan notasi T₂ ∘ T₁: kerjakan transformasi sebelah kanan (T₁) terlebih dahulu!',
+        prompt: 'Diketahui T₁ adalah pencerminan terhadap garis y = x dan T₂ adalah rotasi +90° dengan pusat O(0, 0). Bayangan titik A(3, -1) oleh komposisi (T₂ ∘ T₁) adalah ....',
+        options: ['(-3, -1)', '(1, -3)', '(-1, -3)', '(3, 1)', '(-3, 1)'],
+        correctIndex: 0,
+        explanation: 'Kerjakan T₁ dulu: A(3, -1) dicerminkan y = x → A\'(-1, 3). Kemudian T₂ (rotasi +90° pusat O): A\'(-1, 3) → A\'\'(-3, -1).',
+        diagram: { type: 'composition', p1: [3, -1], p2: [-3, -1], mid: [-1, 3], label: '(T₂ ∘ T₁)(A)' }
+      },
+      {
+        id: 44, difficulty: 'Hard', points: 30, category: 'Komposisi',
+        speaker: 'Clara',
+        dialogue: 'Kombinasi pergeseran dan dilatasi negatif akan mengunci koordinat lokasi dermaga.',
+        prompt: 'Titik B(-2, 5) ditranslasikan oleh T = (4, -2), lalu hasilnya didilatasikan dengan pusat O(0, 0) dan faktor skala k = -2. Bayangan akhir titik B adalah ....',
+        options: ['(-4, -6)', '(4, 6)', '(-4, 6)', '(12, -14)', '(-12, 14)'],
+        correctIndex: 0,
+        explanation: 'Tahap 1 (Translasi): B(-2 + 4, 5 - 2) = B\'(2, 3). Tahap 2 (Dilatasi [O, -2]): B\'\'(-2 × 2, -2 × 3) = B\'\'(-4, -6).',
+        diagram: { type: 'composition', p1: [-2, 5], p2: [-4, -6], mid: [2, 3], label: 'Translasi → Dilatasi' }
+      },
+      {
+        id: 45, difficulty: 'Hard', points: 30, category: 'Komposisi',
+        speaker: 'Adrian',
+        dialogue: 'Satu langkah lagi sebelum kita mengumpulkan seluruh kunci Meridian Cipher.',
+        prompt: 'Titik C(4, 1) dirotasikan 180° terhadap O(0, 0), kemudian dicerminkan terhadap garis x = 2. Koordinat akhir titik C adalah ....',
+        options: ['(8, -1)', '(0, -1)', '(8, 1)', '(-4, -1)', '(4, -1)'],
+        correctIndex: 0,
+        explanation: 'Tahap 1 (Rotasi 180° pusat O): C(4, 1) → C\'(-4, -1). Tahap 2 (Refleksi x = 2): C\'\'(2(2) - (-4), -1) = C\'\'(8, -1).',
+        diagram: { type: 'composition', p1: [4, 1], p2: [8, -1], mid: [-4, -1], label: 'Rot 180° → Refl x=2' }
+      },
+
+      // ==================== 5 SOAL FINAL BOSS (50 POIN) ====================
+      {
+        id: 46, difficulty: 'Final Boss', points: 50, category: 'Final Transformation',
+        speaker: 'Adrian',
+        dialogue: 'TAHAP FINAL 1/5 — Brankas pertama menuntut tiga transformasi beruntun pada titik sandi utama!',
+        prompt: 'Titik sandi M(4, -2) dicerminkan terhadap garis y = x, dilanjutkan rotasi +90° dengan pusat O(0, 0), lalu ditranslasikan oleh T = (5, -3). Koordinat kunci pertama adalah ....',
+        options: ['(1, -5)', '(3, -7)', '(7, -7)', '(9, -1)', '(-7, 1)'],
+        correctIndex: 0,
+        explanation: '1) Refleksi y = x: M(4, -2) → (-2, 4). 2) Rotasi +90° pusat O: (-2, 4) → (-4, -2). 3) Translasi T = (5, -3): (-4 + 5, -2 - 3) = (1, -5).',
+        diagram: { type: 'composition', p1: [4, -2], p2: [1, -5], mid: [-2, 4], label: 'Final Tahap 1: 3 Transformasi' }
+      },
+      {
+        id: 47, difficulty: 'Final Boss', points: 50, category: 'Final Transformation',
+        speaker: 'Clara',
+        dialogue: 'TAHAP FINAL 2/5 — Roda gigi pusat P(1, 2) berpadu dengan dilatasi dan cermin horizontal.',
+        prompt: 'Titik K(3, 5) dirotasikan +90° dengan pusat P(1, 2), kemudian didilatasikan oleh [O, 2], dan terakhir dicerminkan terhadap garis y = 3. Koordinat akhirnya adalah ....',
+        options: ['(-4, -2)', '(-4, 8)', '(8, -2)', '(-2, -4)', '(4, -2)'],
+        correctIndex: 0,
+        explanation: '1) Rotasi +90° pusat P(1, 2): relatif (2, 3) → (-3, 2) → tambah P(1, 2) = (-2, 4). 2) Dilatasi [O, 2]: (-4, 8). 3) Refleksi y = 3: (-4, 2(3) - 8) = (-4, -2).',
+        diagram: { type: 'composition', p1: [3, 5], p2: [-4, -2], mid: [-2, 4], label: 'Final Tahap 2: Rot → Dil → Refl' }
+      },
+      {
+        id: 48, difficulty: 'Final Boss', points: 50, category: 'Final Transformation',
+        speaker: 'Adrian',
+        dialogue: 'TAHAP FINAL 3/5 — Kita harus membalikkan proses dilatasi dan refleksi untuk menemukan koordinat asli!',
+        prompt: 'Suatu titik asal A dicerminkan terhadap sumbu-Y, kemudian didilatasikan dengan pusat P(2, -1) dan faktor skala k = 3 sehingga menghasilkan bayangan akhir A\'\'(11, 8). Koordinat titik asal A adalah ....',
+        options: ['(-5, 2)', '(5, 2)', '(-5, -2)', '(-3, 2)', '(3, -2)'],
+        correctIndex: 0,
+        explanation: 'Balikkan Dilatasi [P(2, -1), 3] dari (11, 8): 11 = 2 + 3(x\' - 2) → x\' = 5; 8 = -1 + 3(y\' + 1) → y\' = 2. Sebelum dilatasi adalah A\'(5, 2). Balikkan refleksi sumbu-Y → titik asal A(-5, 2).',
+        diagram: { type: 'dilation', p1: [-5, 2], p2: [11, 8], center: [2, -1], label: 'Final Tahap 3: Pelacakan Balik' }
+      },
+      {
+        id: 49, difficulty: 'Final Boss', points: 50, category: 'Final Transformation',
+        speaker: 'Clara',
+        dialogue: 'TAHAP FINAL 4/5 — Transformasi persamaan garis ini membuka gerbang terakhir Meridian Cipher.',
+        prompt: 'Garis x - 3y + 2 = 0 dicerminkan terhadap garis y = -x, kemudian dilanjutkan rotasi 180° dengan pusat O(0, 0). Persamaan garis bayangannya adalah ....',
+        options: ['3x - y - 2 = 0', '3x + y + 2 = 0', 'x - 3y - 2 = 0', '3x - y + 2 = 0', '-3x + y - 2 = 0'],
+        correctIndex: 0,
+        explanation: '1) Refleksi y = -x: x → -y\' dan y → -x\', garis menjadi -y\' - 3(-x\') + 2 = 0 → 3x\' - y\' + 2 = 0. 2) Rotasi 180° pusat O: x\' → -x\'\' dan y\' → -y\'\', sehingga 3(-x\'\') - (-y\'\') + 2 = 0 → -3x + y + 2 = 0 atau 3x - y - 2 = 0.',
+        diagram: { type: 'reflection', p1: [-2, 0], p2: [0, -2], mirror: 'y = -x lalu Rot 180°' }
+      },
+      {
+        id: 50, difficulty: 'Final Boss', points: 50, category: 'Final Transformation',
+        speaker: 'Adrian',
+        dialogue: 'TAHAP FINAL 5/5 — Kunci terakhir! Gabungkan keempat konsep transformasi untuk membuka dokumen peta koordinat rahasia!',
+        prompt: 'Titik puncak S(2, -4) ditranslasikan oleh T = (-3, 6), dicerminkan terhadap sumbu-X, diputar -90° terhadap O(0, 0), lalu didilatasikan oleh [O, -3]. Koordinat lokasi akhir dokumen rahasia adalah ....',
+        options: ['(6, 3)', '(-6, -3)', '(6, -3)', '(-6, 3)', '(3, 6)'],
+        correctIndex: 2,
+        explanation: '1) Translasi T(-3, 6): (2 - 3, -4 + 6) = (-1, 2). 2) Refleksi sumbu-X: (-1, -2). 3) Rotasi -90° pusat O: (y, -x) = (-2, 1). 4) Dilatasi [O, -3]: (-3 × (-2), -3 × 1) = (6, -3).',
+        diagram: { type: 'composition', p1: [2, -4], p2: [6, -3], mid: [-1, 2], label: 'KOORDINAT AKHIR MERIDIAN' }
+      }
+    ];
+
+    /* ============================================================================
+       5. GEOMETRI PAPAN LUDO 15x15, JALUR & 8 JENIS PETAK
+    ============================================================================ */
+    const MAIN_PATH = [
+      [6, 1], [6, 2], [6, 3], [6, 4], [6, 5],
+      [5, 6], [4, 6], [3, 6], [2, 6], [1, 6], [0, 6],
+      [0, 7], [0, 8],
+      [1, 8], [2, 8], [3, 8], [4, 8], [5, 8],
+      [6, 9], [6, 10], [6, 11], [6, 12], [6, 13], [6, 14],
+      [7, 14], [8, 14],
+      [8, 13], [8, 12], [8, 11], [8, 10], [8, 9],
+      [9, 8], [10, 8], [11, 8], [12, 8], [13, 8], [14, 8],
+      [14, 7], [14, 6],
+      [13, 6], [12, 6], [11, 6], [10, 6], [9, 6],
+      [8, 5], [8, 4], [8, 3], [8, 2], [8, 1], [8, 0],
+      [7, 0], [6, 0]
+    ];
+
+    const HOME_STRETCHES = {
+      red:    [[7, 1], [7, 2], [7, 3], [7, 4], [7, 5]],
+      blue:   [[1, 7], [2, 7], [3, 7], [4, 7], [5, 7]],
+      yellow: [[7, 13], [7, 12], [7, 11], [7, 10], [7, 9]],
+      green:  [[13, 7], [12, 7], [11, 7], [10, 7], [9, 7]]
+    };
+
+    const YARD_SLOTS = {
+      red:    [[2, 2], [2, 3], [3, 2], [3, 3]],
+      blue:   [[2, 11], [2, 12], [3, 11], [3, 12]],
+      yellow: [[11, 11], [11, 12], [12, 11], [12, 12]],
+      green:  [[11, 2], [11, 3], [12, 2], [12, 3]]
+    };
+
+    const TILE_TYPES = {
+      translation: { key: 'translation', label: 'Translation Tile', sub: 'Petak Translasi', bg: '#E3D4B9', border: '#632D3D', color: '#632D3D', icon: '↗' },
+      reflection:  { key: 'reflection',  label: 'Reflection Tile',  sub: 'Petak Refleksi',  bg: '#D8DFD9', border: '#2D5A4C', color: '#1F4438', icon: '🪞' },
+      rotation:    { key: 'rotation',    label: 'Rotation Tile',    sub: 'Petak Rotasi',    bg: '#DCE0EA', border: '#274C77', color: '#1D395B', icon: '↻' },
+      dilation:    { key: 'dilation',    label: 'Dilation Tile',    sub: 'Petak Dilatasi',  bg: '#EAD7CE', border: '#8C3B2B', color: '#6D2B1E', icon: '⤢' },
+      mystery:     { key: 'mystery',     label: 'Mystery Tile',     sub: 'Petak Misteri',   bg: '#632D3D', border: '#B79A65', color: '#F1E8D8', icon: '🔍' },
+      bonus:       { key: 'bonus',       label: 'Bonus Tile',       sub: 'Petak Bonus',     bg: '#B79A65', border: '#3B302B', color: '#292929', icon: '★' },
+      trap:        { key: 'trap',        label: 'Trap Tile',        sub: 'Petak Jebakan',   bg: '#3B302B', border: '#9E2A2B', color: '#E07A5F', icon: '⚠' },
+      safe:        { key: 'safe',        label: 'Safe Tile',        sub: 'Petak Aman',      bg: '#F1E8D8', border: '#B79A65', color: '#632D3D', icon: '🛡' }
+    };
+
+    const PERIMETER_TILE_MAP = Array.from({ length: 52 }, (_, idx) => {
+      if (idx === 0 || idx === 13 || idx === 26 || idx === 39 || idx === 8 || idx === 21 || idx === 34 || idx === 47) {
+        return 'safe';
+      }
+      const pattern = [
+        'translation', 'reflection', 'bonus', 'rotation', 'dilation',
+        'mystery', 'trap', 'translation', 'rotation', 'reflection',
+        'dilation', 'bonus', 'mystery', 'translation', 'trap',
+        'rotation', 'reflection', 'dilation', 'mystery', 'safe'
+      ];
+      return pattern[idx % pattern.length];
+    });
+
+    /* ============================================================================
+       6. KONFIGURASI 4 MODE PEMAIN (1 vs Bot, 2 Pemain, 3 Pemain, 4 Pemain)
+    ============================================================================ */
+    const GAME_MODES = {
+      '1v1_bot': {
+        id: '1v1_bot',
+        label: '1 vs Bot',
+        badge: 'Solo vs AI',
+        desc: 'Pemain 1 (Merah) melawan 1 Bot Detektif AI (Kuning)',
+        slots: [
+          { id: 'red',    colorName: 'Merah',  colorHex: '#9E2A2B', startOffset: 0,  isBot: false, humanSlot: 0,  botName: '' },
+          { id: 'yellow', colorName: 'Kuning', colorHex: '#B5891C', startOffset: 26, isBot: true,  humanSlot: -1, botName: 'Inspektur Vance (Bot)' }
+        ]
+      },
+      '2p_human': {
+        id: '2p_human',
+        label: '2 Pemain',
+        badge: 'Pass & Play',
+        desc: '2 Pemain Manusia Bergantian: Pemain 1 (Merah) & Pemain 2 (Kuning)',
+        slots: [
+          { id: 'red',    colorName: 'Merah',  colorHex: '#9E2A2B', startOffset: 0,  isBot: false, humanSlot: 0, botName: '' },
+          { id: 'yellow', colorName: 'Kuning', colorHex: '#B5891C', startOffset: 26, isBot: false, humanSlot: 1, botName: '' }
+        ]
+      },
+      '3p_human': {
+        id: '3p_human',
+        label: '3 Pemain',
+        badge: 'Pass & Play',
+        desc: '3 Pemain Manusia Bergantian: Pemain 1 (Merah), Pemain 2 (Biru), & Pemain 3 (Kuning)',
+        slots: [
+          { id: 'red',    colorName: 'Merah',  colorHex: '#9E2A2B', startOffset: 0,  isBot: false, humanSlot: 0, botName: '' },
+          { id: 'blue',   colorName: 'Biru',   colorHex: '#274C77', startOffset: 13, isBot: false, humanSlot: 1, botName: '' },
+          { id: 'yellow', colorName: 'Kuning', colorHex: '#B5891C', startOffset: 26, isBot: false, humanSlot: 2, botName: '' }
+        ]
+      },
+      '4p_human': {
+        id: '4p_human',
+        label: '4 Pemain',
+        badge: 'Pass & Play',
+        desc: '4 Pemain Manusia Bergantian: Merah, Biru, Kuning, & Hijau',
+        slots: [
+          { id: 'red',    colorName: 'Merah',  colorHex: '#9E2A2B', startOffset: 0,  isBot: false, humanSlot: 0, botName: '' },
+          { id: 'blue',   colorName: 'Biru',   colorHex: '#274C77', startOffset: 13, isBot: false, humanSlot: 1, botName: '' },
+          { id: 'yellow', colorName: 'Kuning', colorHex: '#B5891C', startOffset: 26, isBot: false, humanSlot: 2, botName: '' },
+          { id: 'green',  colorName: 'Hijau',  colorHex: '#2D6A4F', startOffset: 39, isBot: false, humanSlot: 3, botName: '' }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = 'the_geometry_case_save_v4';
+
+    let gameState = {
+      screen: 'opening',
+      gameMode: '1v1_bot',
+      customNames: ['Pemain 1', 'Pemain 2', 'Pemain 3', 'Pemain 4'],
+      activeMaterialTab: 'translasi',
+      players: [],
+      currentPlayerIdx: 0,
+      diceValue: 1,
+      isRolling: false,
+      isRevealingDice: false,
+      isMoving: false,
+      awaitingPawnSelection: false,
+      movablePawnIndices: [],
+      stats: {
+        answered: 0,
+        correct: 0,
+        wrong: 0,
+        unlockedClues: [],
+        unlockedBadges: [],
+        usedQuestionIds: [],
+        bossCompletedIds: [],
+        categoryCorrect: { Translasi: 0, Refleksi: 0, Rotasi: 0, Dilatasi: 0, Komposisi: 0 },
+        caseSolved: false
+      },
+      activeQuestion: null,
+      logMessages: ['🔍 Investigasi dimulai! Tekan tombol ROLL DICE untuk melangkah.']
+    };
+
+    function saveSession() {
+      try {
+        const clone = {
+          ...gameState,
+          isRolling: false,
+          isRevealingDice: false,
+          isMoving: false,
+          activeQuestion: null
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(clone));
+      } catch (e) {}
+    }
+
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.players && parsed.players.length > 0) {
+            const validMode = GAME_MODES[parsed.gameMode] ? parsed.gameMode : '1v1_bot';
+            gameState = {
+              ...gameState,
+              ...parsed,
+              gameMode: validMode,
+              isRolling: false,
+              isRevealingDice: false,
+              isMoving: false,
+              activeQuestion: null
+            };
+            if (!GAME_MODES[parsed.gameMode]) {
+              resetGameState('1v1_bot');
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    function buildPlayersForMode(modeKey = gameState.gameMode) {
+      const modeCfg = GAME_MODES[modeKey] || GAME_MODES['1v1_bot'];
+      return modeCfg.slots.map(slot => {
+        const cleanName = !slot.isBot
+          ? ((gameState.customNames[slot.humanSlot] || '').trim() || `Pemain ${slot.humanSlot + 1}`)
+          : slot.botName;
+        return {
+          id: slot.id,
+          name: cleanName,
+          colorName: slot.colorName,
+          colorHex: slot.colorHex,
+          startOffset: slot.startOffset,
+          isBot: slot.isBot,
+          humanSlot: slot.humanSlot,
+          score: 0,
+          correct: 0,
+          wrong: 0,
+          finishedTokens: 0,
+          skipTurn: false,
+          // 4 pion per pemain: Pion #1 langsung berada di petak Start (step: 0), 3 pion lainnya di markas (step: -1)
+          pawns: [
+            { id: 0, step: 0 },
+            { id: 1, step: -1 },
+            { id: 2, step: -1 },
+            { id: 3, step: -1 }
+          ]
+        };
+      });
+    }
+
+    function resetGameState(modeKey = gameState.gameMode) {
+      const safeMode = GAME_MODES[modeKey] ? modeKey : '1v1_bot';
+      gameState.gameMode = safeMode;
+      gameState.players = buildPlayersForMode(safeMode);
+      gameState.currentPlayerIdx = 0;
+      gameState.diceValue = 1;
+      gameState.isRolling = false;
+      gameState.isRevealingDice = false;
+      gameState.isMoving = false;
+      gameState.awaitingPawnSelection = false;
+      gameState.movablePawnIndices = [];
+      gameState.stats = {
+        answered: 0,
+        correct: 0,
+        wrong: 0,
+        unlockedClues: [],
+        unlockedBadges: [],
+        usedQuestionIds: [],
+        bossCompletedIds: [],
+        categoryCorrect: { Translasi: 0, Refleksi: 0, Rotasi: 0, Dilatasi: 0, Komposisi: 0 },
+        caseSolved: false
+      };
+      gameState.activeQuestion = null;
+      const firstPlayer = gameState.players[0];
+      gameState.logMessages = [`🔍 Investigasi dimulai! Giliran pertama: ${firstPlayer.name} (${firstPlayer.colorName}).`];
+      saveSession();
+    }
+
+    function getTotalTeamScore() {
+      return gameState.players
+        .filter(p => !p.isBot)
+        .reduce((sum, p) => sum + p.score, 0);
+    }
+
+    /* ============================================================================
+       7. NAVIGASI, NOTIFIKASI & BANTUAN PERHITUNGAN KOORDINAT
+    ============================================================================ */
+    let toastTimer = null;
+    function showToast(title, msg, icon = '🔍') {
+      const toast = document.getElementById('detective-toast');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 3600);
+    }
+
+    function addLog(text) {
+      gameState.logMessages.unshift(text);
+      if (gameState.logMessages.length > 26) gameState.logMessages.pop();
+    }
+
+    function navigateTo(screenName) {
+      if (screenName === 'boss') {
+        startFinalBoss();
+        return;
+      }
+      gameState.screen = screenName;
+      const topNav = document.getElementById('top-nav');
+      if (screenName === 'opening') {
+        topNav.classList.add('hidden');
+      } else {
+        topNav.classList.remove('hidden');
+      }
+      updateTopNavBadges();
+      renderScreen();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateTopNavBadges() {
+      const badge = document.getElementById('nav-clue-badge');
+      if (badge) {
+        badge.textContent = `${gameState.stats.unlockedClues.length}/8`;
+      }
+    }
+
+    function openRestartModal() {
+      document.getElementById('restart-modal').classList.remove('hidden');
+    }
+
+    function closeRestartModal() {
+      document.getElementById('restart-modal').classList.add('hidden');
+    }
+
+    function confirmRestartGame() {
+      closeRestartModal();
+      resetGameState(gameState.gameMode);
+      navigateTo('board');
+      showToast('Kasus Direset', 'Investigasi dimulai kembali dari posisi awal papan.', '🕰️');
+    }
+
+    function getPawnGridCoord(player, pawn) {
+      if (pawn.step === -1) {
+        return YARD_SLOTS[player.id][pawn.id];
+      }
+      if (pawn.step >= 0 && pawn.step <= 50) {
+        const idx = (player.startOffset + pawn.step) % 52;
+        return MAIN_PATH[idx];
+      }
+      if (pawn.step >= 51 && pawn.step <= 55) {
+        return HOME_STRETCHES[player.id][pawn.step - 51];
+      }
+      return [7, 7];
+    }
+
+    function getMovablePawns(player, roll) {
+      const movable = [];
+      player.pawns.forEach((p, idx) => {
+        if (p.step === -1) {
+          if (roll === 6) movable.push(idx);
+        } else if (p.step < 56) {
+          if (p.step + roll <= 56) movable.push(idx);
+        }
+      });
+      return movable;
+    }
+
+    /* ============================================================================
+       8. GENERATOR ILUSTRASI BIDANG KARTESIUS DINAMIS (SVG DALAM KARTU SOAL)
+    ============================================================================ */
+    function renderCartesianSVG(diagram, revealAnswer = false) {
+      const d = diagram || { type: 'translation', p1: [1, 2], p2: [4, 3], label: 'Bidang Kartesius' };
+      const coords = [d.p1 || [0, 0], d.p2 || [0, 0]];
+      if (d.center) coords.push(d.center);
+      if (d.mid) coords.push(d.mid);
+
+      let maxAbs = 6;
+      coords.forEach(([x, y]) => {
+        maxAbs = Math.max(maxAbs, Math.abs(x) + 2, Math.abs(y) + 2);
+      });
+      maxAbs = Math.min(16, Math.max(6, maxAbs));
+
+      const size = 240;
+      const half = size / 2;
+      const scale = (half - 24) / maxAbs;
+      const toSvgX = x => half + x * scale;
+      const toSvgY = y => half - y * scale;
+
+      const step = maxAbs <= 8 ? 1 : 2;
+      let gridLines = '';
+      for (let i = -maxAbs; i <= maxAbs; i += step) {
+        const posX = toSvgX(i);
+        const posY = toSvgY(i);
+        gridLines += `<line x1="${posX}" y1="16" x2="${posX}" y2="${size - 16}" stroke="#CDBDA7" stroke-width="${i === 0 ? 0 : 0.7}" />`;
+        gridLines += `<line x1="16" y1="${posY}" x2="${size - 16}" y2="${posY}" stroke="#CDBDA7" stroke-width="${i === 0 ? 0 : 0.7}" />`;
+        if (i !== 0 && i % (step * 2) === 0) {
+          gridLines += `<text x="${posX}" y="${half + 11}" font-size="7.5" fill="#3B302B" text-anchor="middle">${i}</text>`;
+          gridLines += `<text x="${half - 7}" y="${posY + 2.5}" font-size="7.5" fill="#3B302B" text-anchor="end">${i}</text>`;
+        }
+      }
+
+      const [x1, y1] = d.p1;
+      const [x2, y2] = d.p2;
+      const sx1 = toSvgX(x1), sy1 = toSvgY(y1);
+      const sx2 = toSvgX(x2), sy2 = toSvgY(y2);
+
+      let specialOverlay = '';
+      if (d.mirror === 'y = x') {
+        specialOverlay += `<line x1="${toSvgX(-maxAbs)}" y1="${toSvgY(-maxAbs)}" x2="${toSvgX(maxAbs)}" y2="${toSvgY(maxAbs)}" stroke="#B79A65" stroke-width="1.6" stroke-dasharray="4 3" />`;
+      } else if (d.mirror === 'y = -x') {
+        specialOverlay += `<line x1="${toSvgX(-maxAbs)}" y1="${toSvgY(maxAbs)}" x2="${toSvgX(maxAbs)}" y2="${toSvgY(-maxAbs)}" stroke="#B79A65" stroke-width="1.6" stroke-dasharray="4 3" />`;
+      }
+
+      if (d.center) {
+        const [cx, cy] = d.center;
+        const scx = toSvgX(cx), scy = toSvgY(cy);
+        specialOverlay += `
+          <circle cx="${scx}" cy="${scy}" r="4" fill="#B79A65" stroke="#292929" stroke-width="1.2" />
+          <text x="${scx + 6}" y="${scy - 5}" font-size="8.5" font-weight="700" fill="#3B302B">P(${cx},${cy})</text>
+        `;
+      }
+
+      let imageOverlay = '';
+      if (revealAnswer) {
+        imageOverlay = `
+          <line x1="${sx1}" y1="${sy1}" x2="${sx2}" y2="${sy2}" stroke="#632D3D" stroke-width="1.7" stroke-dasharray="3 2" />
+          <circle cx="${sx2}" cy="${sy2}" r="5" fill="#2D6A4F" stroke="#F1E8D8" stroke-width="1.5" />
+          <text x="${sx2 + 6}" y="${sy2 - 6}" font-size="9" font-weight="700" fill="#2D6A4F">A'(${x2},${y2})</text>
+        `;
+      } else {
+        imageOverlay = `
+          <circle cx="${sx2}" cy="${sy2}" r="4.5" fill="none" stroke="#B79A65" stroke-width="1.5" stroke-dasharray="2 2" />
+          <text x="${sx2 + 6}" y="${sy2 - 5}" font-size="8.5" font-weight="700" fill="#632D3D">A'(?)</text>
+        `;
+      }
+
+      return `
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 bg-[#FAF4E8] border border-gold/60 rounded-xl p-2.5">
+          <svg viewBox="0 0 ${size} ${size}" class="w-44 h-44 sm:w-48 sm:h-48 shrink-0 rounded-lg bg-[#F1E8D8] border border-darkbrown/25">
+            ${gridLines}
+            <line x1="14" y1="${half}" x2="${size - 14}" y2="${half}" stroke="#3B302B" stroke-width="1.4" />
+            <line x1="${half}" y1="14" x2="${half}" y2="${size - 14}" stroke="#3B302B" stroke-width="1.4" />
+            <text x="${size - 12}" y="${half - 4}" font-size="8.5" font-weight="700" fill="#3B302B">X</text>
+            <text x="${half + 5}" y="18" font-size="8.5" font-weight="700" fill="#3B302B">Y</text>
+            <text x="${half - 9}" y="${half + 10}" font-size="7.5" fill="#3B302B">O</text>
+            ${specialOverlay}
+            ${imageOverlay}
+            <circle cx="${sx1}" cy="${sy1}" r="5" fill="#632D3D" stroke="#F1E8D8" stroke-width="1.5" />
+            <text x="${sx1 + 6}" y="${sy1 - 6}" font-size="9" font-weight="700" fill="#632D3D">A(${x1},${y1})</text>
+          </svg>
+          <div class="text-xs text-darkbrown space-y-1 max-w-xs text-center sm:text-left">
+            <div class="inline-block px-2 py-0.5 rounded bg-burgundy/10 border border-burgundy/30 text-burgundy font-bold text-[11px]">
+              ${d.label || 'Analisis Koordinat Kartesius'}
+            </div>
+            <p class="leading-relaxed text-darkbrown/90">
+              Titik awal ditandai pin <strong>Merah Marun A(${x1}, ${y1})</strong> pada bidang Kartesius.
+              ${revealAnswer
+                ? `Bayangan hasil transformasi berada di titik <strong>Hijau A'(${x2}, ${y2})</strong>.`
+                : `Tentukan koordinat bayangan <strong>A'(?)</strong> setelah dikenai transformasi di bawah ini.`}
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ============================================================================
+       9. MEKANISME DADU 3D DENGAN JEDA 1,8 DETIK & GILIRAN MULTI-PEMAIN / BOT
+    ============================================================================ */
+    function getDiceRotationTransform(val) {
+      switch (val) {
+        case 1: return 'rotateX(0deg) rotateY(0deg)';
+        case 6: return 'rotateX(0deg) rotateY(180deg)';
+        case 3: return 'rotateX(0deg) rotateY(-90deg)';
+        case 4: return 'rotateX(0deg) rotateY(90deg)';
+        case 2: return 'rotateX(-90deg) rotateY(0deg)';
+        case 5: return 'rotateX(90deg) rotateY(0deg)';
+        default: return 'rotateX(0deg) rotateY(0deg)';
+      }
+    }
+
+    function rollDice() {
+      if (gameState.isRolling || gameState.isRevealingDice || gameState.isMoving || gameState.awaitingPawnSelection || gameState.activeQuestion) return;
+      const currentPlayer = gameState.players[gameState.currentPlayerIdx];
+
+      // Cek apakah pemain terkena Trap Tile (melewati giliran)
+      if (currentPlayer.skipTurn) {
+        currentPlayer.skipTurn = false;
+        addLog(`⚠️ ${currentPlayer.name} (${currentPlayer.colorName}) melewati giliran ini akibat Trap Tile.`);
+        showToast('Giliran Dilewati', `${currentPlayer.name} kehilangan 1 giliran akibat Trap Tile.`, '⚠️');
+        advanceTurn(false);
+        return;
+      }
+
+      gameState.isRolling = true;
+      gameState.isRevealingDice = false;
+      SoundFX.roll();
+      renderBoardControls();
+
+      const cube = document.getElementById('dice-cube');
+      if (cube) cube.classList.add('rolling');
+
+      // Fase 1: Animasi kocokan dadu selama 900ms
+      setTimeout(() => {
+        const result = Math.floor(Math.random() * 6) + 1;
+        gameState.diceValue = result;
+        gameState.isRolling = false;
+        gameState.isRevealingDice = true;
+
+        if (cube) {
+          cube.classList.remove('rolling');
+          cube.style.transform = getDiceRotationTransform(result);
+        }
+
+        SoundFX.diceLocked();
+
+        const movable = getMovablePawns(currentPlayer, result);
+        addLog(`🎲 ${currentPlayer.name} (${currentPlayer.colorName}) mengocok dadu dan mendapat angka ${result} (${result} langkah).`);
+        renderBoardControls();
+
+        // Fase 2: JEDA WAJIB 1.8 DETIK (1800ms) agar angka dadu terlihat jelas sebelum pion bergerak
+        const pauseBeforeMoveMs = 1800;
+
+        setTimeout(() => {
+          gameState.isRevealingDice = false;
+
+          if (movable.length === 0) {
+            addLog(`Tidak ada pion ${currentPlayer.name} yang dapat bergerak.`);
+            renderBoardControls();
+            setTimeout(() => advanceTurn(false), 850);
+            return;
+          }
+
+          if (currentPlayer.isBot) {
+            let chosenIdx = movable[0];
+            const yardPawn = movable.find(idx => currentPlayer.pawns[idx].step === -1);
+            if (yardPawn !== undefined) {
+              chosenIdx = yardPawn;
+            } else {
+              chosenIdx = movable.reduce((best, idx) =>
+                currentPlayer.pawns[idx].step > currentPlayer.pawns[best].step ? idx : best
+              , movable[0]);
+            }
+            executePawnMove(chosenIdx);
+          } else {
+            if (movable.length === 1) {
+              executePawnMove(movable[0]);
+            } else {
+              gameState.awaitingPawnSelection = true;
+              gameState.movablePawnIndices = movable;
+              showToast(
+                `Giliran ${currentPlayer.name}`,
+                `Dadu menghasilkan ${result}! Klik salah satu pion ${currentPlayer.colorName} yang berkilau.`,
+                '♟️'
+              );
+              renderScreen();
+            }
+          }
+        }, pauseBeforeMoveMs);
+      }, 900);
+    }
+
+    async function executePawnMove(pawnIdx) {
+      if (gameState.isMoving) return;
+      gameState.isRevealingDice = false;
+      gameState.awaitingPawnSelection = false;
+      gameState.movablePawnIndices = [];
+      gameState.isMoving = true;
+
+      const player = gameState.players[gameState.currentPlayerIdx];
+      const pawn = player.pawns[pawnIdx];
+      const roll = gameState.diceValue;
+
+      if (pawn.step === -1 && roll === 6) {
+        pawn.step = 0;
+        SoundFX.step();
+        addLog(`♟️ ${player.name} (${player.colorName}) mengeluarkan Pion #${pawnIdx + 1} ke petak Start!`);
+        renderScreen();
+        await new Promise(r => setTimeout(r, 400));
+      } else {
+        for (let s = 0; s < roll; s++) {
+          if (pawn.step < 56) {
+            pawn.step += 1;
+            SoundFX.step();
+            renderScreen();
+            await new Promise(r => setTimeout(r, 320));
+          }
+        }
+      }
+
+      // Jeda 750ms setelah pion berhenti melangkah agar pemain mengamati petak tujuan sebelum kartu soal muncul
+      await new Promise(r => setTimeout(r, 750));
+
+      gameState.isMoving = false;
+      await handleLandingEffect(player, pawn, roll === 6);
+    }
+
+    async function handleLandingEffect(player, pawn, rolledSix) {
+      if (pawn.step === 56) {
+        player.finishedTokens = player.pawns.filter(pw => pw.step === 56).length;
+        player.score += 25;
+        addLog(`🏛️ Pion ${player.name} (${player.colorName}) mencapai Pusat Investigasi (FINISH)! (+25 Poin)`);
+        if (!player.isBot) {
+          showToast('Pion Mencapai Finish!', `${player.name} meraih +25 Poin Investigasi!`, '🏛️');
+          if (gameState.stats.unlockedClues.length >= 8) {
+            saveSession();
+            renderScreen();
+            return;
+          }
+        }
+        advanceTurn(rolledSix);
+        return;
+      }
+
+      if (pawn.step >= 51) {
+        addLog(`🛡️ ${player.name} berada di jalur aman menuju pusat.`);
+        advanceTurn(rolledSix);
+        return;
+      }
+
+      const perimeterIdx = (player.startOffset + pawn.step) % 52;
+      const tileType = PERIMETER_TILE_MAP[perimeterIdx];
+
+      // Cek penangkapan pion lawan pada petak non-Safe
+      if (tileType !== 'safe') {
+        gameState.players.forEach(other => {
+          if (other.id !== player.id) {
+            other.pawns.forEach(otherPawn => {
+              if (otherPawn.step >= 0 && otherPawn.step <= 50) {
+                const otherPerim = (other.startOffset + otherPawn.step) % 52;
+                if (otherPerim === perimeterIdx) {
+                  otherPawn.step = -1;
+                  player.score += 10;
+                  addLog(`⚔️ ${player.name} memulangkan pion ${other.name} ke markas! (+10 Poin)`);
+                  if (!player.isBot) {
+                    showToast('Target Terkunci!', `${player.name} memulangkan pion ${other.name} (+10 Poin).`, '⚔️');
+                  }
+                }
+              }
+            });
+          }
+        });
+      }
+
+      if (tileType === 'safe') {
+        addLog(`🛡️ ${player.name} (${player.colorName}) berhenti di Safe Tile (Petak Aman).`);
+        advanceTurn(rolledSix);
+      } else if (tileType === 'bonus') {
+        SoundFX.clue();
+        player.score += 15;
+        if (!player.isBot) {
+          showToast('Bonus Tile ★', `${player.name} mendapat +15 Poin & kesempatan kocok dadu kembali!`, '★');
+        }
+        addLog(`★ ${player.name} mendarat di Bonus Tile (+15 Poin & Bonus Giliran)!`);
+        saveSession();
+        renderScreen();
+        if (player.isBot) {
+          setTimeout(() => rollDice(), 1000);
+        }
+      } else if (tileType === 'trap') {
+        SoundFX.wrong();
+        player.skipTurn = true;
+        player.score = Math.max(0, player.score - 10);
+        if (!player.isBot) {
+          showToast('Trap Tile ⚠', `${player.name} terkena -10 Poin dan melewati 1 giliran berikutnya.`, '⚠️');
+        }
+        addLog(`⚠️ ${player.name} terkena Trap Tile (-10 Poin & Lewati 1 Giliran).`);
+        advanceTurn(false);
+      } else {
+        if (player.isBot) {
+          const aiSuccess = Math.random() < 0.65;
+          if (aiSuccess) {
+            player.score += 15;
+            player.correct += 1;
+            addLog(`🤖 ${player.name} berhasil memecahkan tantangan ${TILE_TYPES[tileType].sub} (+15 Poin).`);
+          } else {
+            player.wrong += 1;
+            addLog(`🤖 ${player.name} gagal memecahkan tantangan ${TILE_TYPES[tileType].sub}.`);
+          }
+          advanceTurn(rolledSix);
+        } else {
+          openChallengeQuestion(tileType, rolledSix);
+        }
+      }
+    }
+
+    function advanceTurn(extraRoll = false) {
+      saveSession();
+      if (!extraRoll) {
+        gameState.currentPlayerIdx = (gameState.currentPlayerIdx + 1) % gameState.players.length;
+      } else {
+        const curr = gameState.players[gameState.currentPlayerIdx];
+        addLog(`🎲 Bonus giliran untuk ${curr.name} (${curr.colorName})!`);
+      }
+      renderScreen();
+
+      const nextPlayer = gameState.players[gameState.currentPlayerIdx];
+      if (nextPlayer && nextPlayer.isBot && gameState.screen === 'board' && !gameState.activeQuestion) {
+        setTimeout(() => rollDice(), 950);
+      }
+    }
+
+    /* ============================================================================
+       10. SISTEM KARTU SOAL SATU BINGKAI & FINAL BOSS
+    ============================================================================ */
+    function pickQuestionForTile(tileType) {
+      const catMap = {
+        translation: 'Translasi',
+        reflection: 'Refleksi',
+        rotation: 'Rotasi',
+        dilation: 'Dilatasi',
+        mystery: 'Komposisi'
+      };
+      const targetCat = catMap[tileType] || 'Translasi';
+
+      const cluesCount = gameState.stats.unlockedClues.length;
+      let preferredDiff = 'Easy';
+      if (cluesCount >= 5) preferredDiff = 'Hard';
+      else if (cluesCount >= 2) preferredDiff = 'Medium';
+
+      const regularPool = QUESTIONS_DB.filter(q => q.difficulty !== 'Final Boss');
+      let candidates = regularPool.filter(q =>
+        q.category === targetCat &&
+        q.difficulty === preferredDiff &&
+        !gameState.stats.usedQuestionIds.includes(q.id)
+      );
+
+      if (candidates.length === 0) {
+        candidates = regularPool.filter(q => q.category === targetCat && !gameState.stats.usedQuestionIds.includes(q.id));
+      }
+      if (candidates.length === 0) {
+        candidates = regularPool.filter(q => !gameState.stats.usedQuestionIds.includes(q.id));
+      }
+      if (candidates.length === 0) {
+        candidates = regularPool.filter(q => q.category === targetCat);
+      }
+
+      return candidates[Math.floor(Math.random() * candidates.length)];
+    }
+
+    function openChallengeQuestion(tileType, extraRollAfter = false) {
+      const question = pickQuestionForTile(tileType);
+      const activePlayer = gameState.players[gameState.currentPlayerIdx];
+      gameState.activeQuestion = {
+        question,
+        tileType,
+        extraRollAfter,
+        isBoss: false,
+        answeringPlayerIdx: gameState.currentPlayerIdx,
+        answeringPlayerName: activePlayer ? `${activePlayer.name} (${activePlayer.colorName})` : 'Pemain 1',
+        selectedOption: null,
+        attempts: 0,
+        submitted: false,
+        isCorrect: false,
+        unlockedClueObj: null
+      };
+      renderQuestionModal();
+    }
+
+    function startFinalBoss() {
+      const bossQuestions = QUESTIONS_DB.filter(q => q.difficulty === 'Final Boss');
+      const nextBoss = bossQuestions.find(q => !gameState.stats.bossCompletedIds.includes(q.id)) || bossQuestions[0];
+      const leadHumanIdx = gameState.players.findIndex(p => !p.isBot);
+      const activePlayer = gameState.players[leadHumanIdx >= 0 ? leadHumanIdx : 0];
+      gameState.activeQuestion = {
+        question: nextBoss,
+        tileType: 'mystery',
+        extraRollAfter: false,
+        isBoss: true,
+        answeringPlayerIdx: leadHumanIdx >= 0 ? leadHumanIdx : 0,
+        answeringPlayerName: activePlayer ? activePlayer.name : 'Tim Detektif',
+        selectedOption: null,
+        attempts: 0,
+        submitted: false,
+        isCorrect: false,
+        unlockedClueObj: null
+      };
+      renderQuestionModal();
+    }
+
+    function selectAnswerOption(idx) {
+      if (!gameState.activeQuestion || gameState.activeQuestion.submitted) return;
+      gameState.activeQuestion.selectedOption = idx;
+      renderQuestionModal();
+    }
+
+    function submitQuestionAnswer() {
+      const aq = gameState.activeQuestion;
+      if (!aq || aq.selectedOption === null || aq.submitted) return;
+
+      const q = aq.question;
+      const solver = gameState.players[aq.answeringPlayerIdx] || gameState.players[0];
+      aq.attempts += 1;
+      const isRight = aq.selectedOption === q.correctIndex;
+
+      if (isRight) {
+        aq.submitted = true;
+        aq.isCorrect = true;
+        SoundFX.correct();
+
+        if (!gameState.stats.usedQuestionIds.includes(q.id)) {
+          gameState.stats.usedQuestionIds.push(q.id);
+        }
+        gameState.stats.answered += 1;
+        gameState.stats.correct += 1;
+
+        const earned = aq.attempts === 1 ? q.points : Math.ceil(q.points * 0.6);
+        solver.score += earned;
+        solver.correct += 1;
+
+        if (gameState.stats.categoryCorrect[q.category] !== undefined) {
+          gameState.stats.categoryCorrect[q.category] += 1;
+        }
+
+        if (!aq.isBoss && gameState.stats.unlockedClues.length < 8) {
+          const nextClueId = gameState.stats.unlockedClues.length + 1;
+          gameState.stats.unlockedClues.push(nextClueId);
+          aq.unlockedClueObj = CLUES_DATA.find(c => c.id === nextClueId);
+          SoundFX.clue();
+          addLog(`🗂️ ${solver.name} membuka ${aq.unlockedClueObj.code}: ${aq.unlockedClueObj.title} (${nextClueId}/8)!`);
+        }
+
+        if (aq.isBoss && !gameState.stats.bossCompletedIds.includes(q.id)) {
+          gameState.stats.bossCompletedIds.push(q.id);
+        }
+
+        checkAndAwardBadges();
+        updateTopNavBadges();
+        saveSession();
+      } else {
+        SoundFX.wrong();
+        if (aq.attempts === 1) {
+          showToast('Coba Sekali Lagi!', 'Clara memberikan petunjuk tambahan untuk memeriksa jawabanmu.', '🔎');
+        } else {
+          aq.submitted = true;
+          aq.isCorrect = false;
+          if (!gameState.stats.usedQuestionIds.includes(q.id)) {
+            gameState.stats.usedQuestionIds.push(q.id);
+          }
+          gameState.stats.answered += 1;
+          gameState.stats.wrong += 1;
+          solver.wrong += 1;
+          saveSession();
+        }
+      }
+
+      renderQuestionModal();
+    }
+
+    function checkAndAwardBadges() {
+      const s = gameState.stats;
+      const unlock = id => {
+        if (!s.unlockedBadges.includes(id)) {
+          s.unlockedBadges.push(id);
+          const b = BADGES_DATA.find(item => item.id === id);
+          if (b) showToast('Lencana Terbuka!', `${b.icon} ${b.title} berhasil diraih!`, '🏅');
+        }
+      };
+
+      if (s.unlockedClues.length >= 1) unlock('first_clue');
+      if ((s.categoryCorrect.Translasi + s.categoryCorrect.Dilatasi) >= 3) unlock('coord_detective');
+      if (s.categoryCorrect.Refleksi >= 3) unlock('reflection_master');
+      if (s.categoryCorrect.Rotasi >= 3) unlock('rotation_expert');
+      if (s.unlockedClues.length >= 8) unlock('geometry_specialist');
+      if (s.bossCompletedIds.length >= 5) {
+        unlock('case_solved');
+        s.caseSolved = true;
+      }
+    }
+
+    function closeQuestionModal() {
+      const aq = gameState.activeQuestion;
+      if (!aq) return;
+      const wasBoss = aq.isBoss;
+      const wasCorrect = aq.isCorrect;
+      const extraRoll = aq.extraRollAfter;
+
+      gameState.activeQuestion = null;
+      document.getElementById('question-modal-backdrop').classList.add('hidden');
+      document.getElementById('question-modal-slot').innerHTML = '';
+
+      if (wasBoss) {
+        if (gameState.stats.bossCompletedIds.length >= 5) {
+          gameState.stats.caseSolved = true;
+          saveSession();
+          navigateTo('solved');
+          return;
+        } else if (wasCorrect) {
+          startFinalBoss();
+          return;
+        } else {
+          navigateTo('board');
+          return;
+        }
+      }
+
+      if (gameState.stats.unlockedClues.length === 8 && !gameState.stats.caseSolved) {
+        showToast('Seluruh Bukti Terkumpul!', 'THE FINAL TRANSFORMATION kini telah terbuka!', '🏛️');
+      }
+
+      advanceTurn(extraRoll);
+    }
+
+    function renderQuestionModal() {
+      const backdrop = document.getElementById('question-modal-backdrop');
+      const slot = document.getElementById('question-modal-slot');
+      const aq = gameState.activeQuestion;
+
+      if (!aq) {
+        backdrop.classList.add('hidden');
+        slot.innerHTML = '';
+        return;
+      }
+
+      backdrop.classList.remove('hidden');
+      const q = aq.question;
+      const tileMeta = aq.isBoss
+        ? { label: 'FINAL BOSS: THE FINAL TRANSFORMATION', icon: '🏛️' }
+        : TILE_TYPES[aq.tileType];
+
+      const speakerName = q.speaker === 'Adrian' ? 'Adrian Whitmore' : 'Clara Bennett';
+      const speakerRole = q.speaker === 'Adrian' ? 'Detektif Senior' : 'Partner Investigasi';
+      const speakerColor = q.speaker === 'Adrian' ? '#632D3D' : '#274C77';
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+
+      const bossProgressText = aq.isBoss
+        ? `Tahap Final Boss ${gameState.stats.bossCompletedIds.length + 1} / 5`
+        : `Soal #${q.id} dari 50 • Penjawab: ${aq.answeringPlayerName}`;
+
+      const diffIndo = {
+        Easy: 'Mudah (Easy)',
+        Medium: 'Menengah (Medium)',
+        Hard: 'Sulit (Hard)',
+        'Final Boss': 'Final Boss'
+      }[q.difficulty] || q.difficulty;
+
+      slot.innerHTML = `
+        <!-- SATU KARTU PERTANYAAN BESAR TERPADU DALAM SATU BINGKAI UTAMA -->
+        <div class="question-unified-card rounded-2xl overflow-hidden">
+          
+          <!-- 1. HEADER KARTU -->
+          <div class="bg-darkbrown text-cream px-4 sm:px-6 py-3.5 border-b-2 border-gold flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-burgundy border border-gold flex items-center justify-center text-base">${tileMeta.icon}</span>
+              <div>
+                <div class="font-serif-title font-bold text-sm sm:text-base tracking-wide text-gold uppercase">
+                  ${tileMeta.label} • ${q.category}
+                </div>
+                <div class="text-[11px] text-beige">${bossProgressText}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold border border-gold/60 ${
+                q.difficulty === 'Easy' ? 'bg-emerald-900/80 text-emerald-100' :
+                q.difficulty === 'Medium' ? 'bg-amber-900/80 text-amber-100' :
+                q.difficulty === 'Hard' ? 'bg-burgundy text-cream' :
+                'bg-gold text-charcoal'
+              }">
+                ${diffIndo}
+              </span>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-cream text-darkbrown border border-gold">
+                +${q.points} Poin
+              </span>
+            </div>
+          </div>
+
+          <!-- ISI KARTU DALAM SATU KONTAINER -->
+          <div class="p-4 sm:p-6 divide-y divide-darkbrown/20 space-y-4">
+            
+            <!-- 2. ILUSTRASI BIDANG KARTESIUS -->
+            <div class="pt-0">
+              ${renderCartesianSVG(q.diagram, aq.submitted)}
+            </div>
+
+            <!-- 3. DIALOG KARAKTER ADRIAN / CLARA -->
+            <div class="pt-3.5 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full shrink-0 border-2 border-gold flex items-center justify-center font-serif-title font-bold text-cream text-sm shadow" style="background:${speakerColor}">
+                ${q.speaker[0]}
+              </div>
+              <div class="text-xs sm:text-sm leading-snug">
+                <span class="font-serif-title font-bold text-burgundy">${speakerName}</span>
+                <span class="text-[11px] text-darkbrown/70">(${speakerRole})</span>:
+                <span class="italic text-darkbrown/95">"${q.dialogue}"</span>
+              </div>
+            </div>
+
+            <!-- 4. PERTANYAAN MATEMATIKA -->
+            <div class="pt-3.5">
+              <p class="font-semibold text-sm sm:text-base text-charcoal leading-relaxed">
+                ${q.prompt}
+              </p>
+              ${aq.attempts === 1 && !aq.submitted ? `
+                <div class="mt-2 px-3 py-2 rounded-lg bg-amber-900/10 border border-amber-700/40 text-xs text-darkbrown">
+                  <strong>💡 Petunjuk Clara Bennett:</strong> Jawaban pertamamu belum tepat. Periksa kembali tanda positif/negatif pada rumus <em>${q.category}</em>, lalu coba satu kali lagi!
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- 5. LIMA PILIHAN JAWABAN A, B, C, D, E -->
+            <div class="pt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${q.options.map((opt, idx) => {
+                const isSelected = aq.selectedOption === idx;
+                const isRightOpt = q.correctIndex === idx;
+                let btnClasses = 'border-darkbrown/30 bg-white/60 hover:bg-beige/40 text-darkbrown';
+                if (aq.submitted) {
+                  if (isRightOpt) {
+                    btnClasses = 'border-emerald-700 bg-emerald-800 text-cream font-bold shadow';
+                  } else if (isSelected && !isRightOpt) {
+                    btnClasses = 'border-red-800 bg-red-900/85 text-cream';
+                  } else {
+                    btnClasses = 'border-darkbrown/20 bg-white/30 text-darkbrown/60';
+                  }
+                } else if (isSelected) {
+                  btnClasses = 'border-burgundy bg-burgundy text-cream font-semibold shadow-md';
+                }
+
+                return `
+                  <button
+                    type="button"
+                    onclick="selectAnswerOption(${idx})"
+                    ${aq.submitted ? 'disabled' : ''}
+                    class="w-full text-left px-3.5 py-2.5 rounded-xl border-2 transition flex items-center gap-3 text-xs sm:text-sm ${btnClasses} ${idx === 4 ? 'sm:col-span-2' : ''}"
+                  >
+                    <span class="w-6 h-6 rounded-full border border-current flex items-center justify-center font-bold text-xs shrink-0">
+                      ${letters[idx]}
+                    </span>
+                    <span>${opt}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- 6. TOMBOL SUBMIT ANSWER -->
+            <div class="pt-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div class="text-xs text-darkbrown/75">
+                ${aq.submitted ? 'Analisis selesai. Tekan tombol di samping untuk melanjutkan.' : `Giliran <strong>${aq.answeringPlayerName}</strong> — pilih A–E lalu kirim jawaban.`}
+              </div>
+              ${!aq.submitted ? `
+                <button
+                  type="button"
+                  onclick="submitQuestionAnswer()"
+                  ${aq.selectedOption === null ? 'disabled' : ''}
+                  class="brass-btn px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm tracking-wide uppercase"
+                >
+                  SUBMIT ANSWER
+                </button>
+              ` : `
+                <button
+                  type="button"
+                  onclick="closeQuestionModal()"
+                  class="gold-btn px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm tracking-wide uppercase"
+                >
+                  ${aq.isBoss && gameState.stats.bossCompletedIds.length >= 5 ? 'LIHAT PENYELESAIAN KASUS →' : 'LANJUTKAN INVESTIGASI →'}
+                </button>
+              `}
+            </div>
+
+            <!-- 7 & 8. FEEDBACK & PEMBAHASAN LANGKAH PENYELESAIAN -->
+            ${aq.submitted ? `
+              <div class="pt-3.5 space-y-2.5">
+                <div class="px-4 py-2.5 rounded-xl border-2 flex items-center justify-between gap-2 ${
+                  aq.isCorrect
+                    ? 'bg-emerald-900/15 border-emerald-700 text-emerald-950'
+                    : 'bg-red-900/15 border-red-800 text-red-950'
+                }">
+                  <div class="font-bold text-xs sm:text-sm">
+                    ${aq.isCorrect
+                      ? `✅ JAWABAN BENAR! ${aq.answeringPlayerName} memperoleh +${aq.attempts === 1 ? q.points : Math.ceil(q.points * 0.6)} Poin.`
+                      : `❌ JAWABAN KURANG TEPAT. Jawaban yang benar adalah pilihan ${letters[q.correctIndex]}.`}
+                  </div>
+                </div>
+
+                ${aq.unlockedClueObj ? `
+                  <div class="seal-reveal px-4 py-3 rounded-xl bg-burgundy text-cream border-2 border-gold flex items-center gap-3">
+                    <div class="text-2xl">📜</div>
+                    <div>
+                      <div class="text-[11px] uppercase tracking-wider text-gold font-bold">Bukti Baru Ditemukan (${gameState.stats.unlockedClues.length}/8)</div>
+                      <div class="font-serif-title font-bold text-sm">${aq.unlockedClueObj.title}</div>
+                      <div class="text-xs text-beige">${aq.unlockedClueObj.summary}</div>
+                    </div>
+                  </div>
+                ` : ''}
+
+                <div class="px-4 py-3 rounded-xl bg-beige/45 border border-darkbrown/25 text-xs sm:text-sm text-darkbrown leading-relaxed">
+                  <div class="font-serif-title font-bold text-burgundy mb-1">📐 Pembahasan & Langkah Penyelesaian:</div>
+                  <p>${q.explanation}</p>
+                </div>
+              </div>
+            ` : ''}
+
+          </div>
+        </div>
+      `;
+    }
+
+    /* ============================================================================
+       11. SELURUH 11 HALAMAN APLIKASI
+    ============================================================================ */
+    function renderScreen() {
+      const container = document.getElementById('screen-container');
+      switch (gameState.screen) {
+        case 'opening':       container.innerHTML = renderOpeningScreen(); break;
+        case 'menu':          container.innerHTML = renderMainMenuScreen(); break;
+        case 'characters':    container.innerHTML = renderCharacterScreen(); break;
+        case 'materials':     container.innerHTML = renderMaterialsScreen(); break;
+        case 'howtoplay':     container.innerHTML = renderHowToPlayScreen(); break;
+        case 'board':         container.innerHTML = renderLudoBoardScreen(); break;
+        case 'investigation': container.innerHTML = renderInvestigationFileScreen(); break;
+        case 'scoreboard':    container.innerHTML = renderScoreboardScreen(); break;
+        case 'solved':        container.innerHTML = renderCaseSolvedScreen(); break;
+        default:              container.innerHTML = renderMainMenuScreen();
+      }
+    }
+
+    // 1. OPENING SCREEN (COVER DENGAN ILUSTRASI 2 DETEKTIF)
+    function renderOpeningScreen() {
+      return `
+        <section class="flex-1 flex items-center justify-center p-4 sm:p-8">
+          <div class="max-w-4xl w-full dark-dossier-panel rounded-3xl p-5 sm:p-10 text-center relative overflow-hidden border-2 border-gold">
+            <div class="absolute top-3 left-3 w-8 h-8 border-t-2 border-l-2 border-gold rounded-tl-lg"></div>
+            <div class="absolute top-3 right-3 w-8 h-8 border-t-2 border-r-2 border-gold rounded-tr-lg"></div>
+            <div class="absolute bottom-3 left-3 w-8 h-8 border-b-2 border-l-2 border-gold rounded-bl-lg"></div>
+            <div class="absolute bottom-3 right-3 w-8 h-8 border-b-2 border-r-2 border-gold rounded-br-lg"></div>
+
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-burgundy/85 border border-gold/60 text-gold text-xs tracking-widest uppercase mb-4">
+              <span>Matematika Wajib • Kelas XII SMA • Transformasi Geometri</span>
+            </div>
+
+            <h1 class="font-serif-title text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-cream drop-shadow">
+              THE GEOMETRY CASE
+            </h1>
+            <p class="font-serif-title italic text-base sm:text-xl text-gold mt-1.5">
+              An Interactive Mathematical Investigation
+            </p>
+            <div class="mt-3 mb-5 inline-block px-4 py-1 rounded-lg bg-charcoal/85 border border-gold/45 text-beige text-xs sm:text-sm tracking-wide">
+              “Every Clue Has a Position.”
+            </div>
+
+            <div class="my-2">
+              ${renderDualDetectiveCoverSVG()}
+            </div>
+
+            <p class="max-w-2xl mx-auto text-xs sm:text-sm text-cream/90 leading-relaxed mt-5">
+              Sebuah dokumen rahasia berisi peta koordinat dan simbol geometri telah dipecah menjadi beberapa petunjuk tersembunyi.
+              Bantu detektif senior <strong class="text-gold">Adrian Whitmore</strong> dan partnernya <strong class="text-gold">Clara Bennett</strong>
+              menyelesaikan tantangan <strong>Transformasi Geometri</strong> di papan investigasi (bisa dimainkan <strong>1 vs Bot</strong> maupun bergantian <strong>2–4 Pemain</strong>)!
+            </p>
+
+            <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <button onclick="navigateTo('menu')" class="gold-btn px-8 py-3.5 rounded-xl text-sm sm:text-base tracking-wider uppercase shadow-xl">
+                MULAI INVESTIGASI →
+              </button>
+              <button onclick="navigateTo('materials')" class="brass-btn px-6 py-3.5 rounded-xl text-xs sm:text-sm font-semibold">
+                📐 Ringkasan Materi
+              </button>
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-gold/25 text-xs text-beige/85 flex flex-wrap items-center justify-center gap-2">
+              <span>Creator: <strong class="text-cream">Lintang Anindita</strong></span>
+              <span>•</span>
+              <span>Class: <strong class="text-gold">XII.7</strong></span>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // 2. MAIN MENU (HANYA 4 PILIHAN MODE: 1 vs Bot, 2 Pemain, 3 Pemain, 4 Pemain + Input Nama Pemain)
+    function renderMainMenuScreen() {
+      const hasProgress = gameState.stats.answered > 0 || gameState.stats.unlockedClues.length > 0;
+      const activeModeCfg = GAME_MODES[gameState.gameMode] || GAME_MODES['1v1_bot'];
+      const humanSlots = activeModeCfg.slots.filter(s => !s.isBot);
+
+      return `
+        <section class="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-8 flex flex-col justify-center">
+          <div class="text-center mb-6">
+            <div class="text-xs uppercase tracking-widest text-gold font-semibold">Markas Detektif • Kasus #XII-7</div>
+            <h2 class="font-serif-title text-2xl sm:text-4xl font-bold text-cream mt-1">Meja Kerja Investigasi</h2>
+            <p class="text-xs sm:text-sm text-beige mt-1">Pilih mode permainan (1 vs Bot, 2 Pemain, 3 Pemain, atau 4 Pemain) dan sesuaikan nama detektif.</p>
+          </div>
+
+          <div class="parchment-panel rounded-2xl p-5 sm:p-7 mb-6 space-y-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-darkbrown/20 pb-4">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-full bg-burgundy text-gold text-xs font-bold">PILIH MODE PEMAIN</span>
+                <h3 class="font-serif-title text-xl sm:text-2xl font-bold text-darkbrown mt-1">Konfigurasi Tim Investigasi</h3>
+                <p class="text-xs sm:text-sm text-darkbrown/85 mt-0.5">${activeModeCfg.desc}</p>
+              </div>
+              <button onclick="startNewOrResumeBoard()" class="brass-btn px-6 py-3 rounded-xl font-bold text-sm whitespace-nowrap self-start md:self-center">
+                🎲 ${hasProgress ? 'Lanjutkan Investigasi' : 'Masuk ke Papan Ludo →'}
+              </button>
+            </div>
+
+            <!-- 4 Pilihan Mode Pemain -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              ${Object.values(GAME_MODES).map(m => {
+                const isSelected = gameState.gameMode === m.id;
+                return `
+                  <button
+                    type="button"
+                    onclick="setGameMode('${m.id}')"
+                    class="p-3.5 rounded-xl border-2 text-left transition flex flex-col justify-between ${
+                      isSelected
+                        ? 'bg-burgundy text-cream border-gold shadow-lg'
+                        : 'bg-white/65 hover:bg-beige/50 text-darkbrown border-darkbrown/25'
+                    }"
+                  >
+                    <div class="flex items-center justify-between gap-1 mb-1.5">
+                      <span class="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full ${
+                        isSelected ? 'bg-gold text-charcoal' : 'bg-darkbrown/10 text-burgundy'
+                      }">
+                        ${m.badge}
+                      </span>
+                    </div>
+                    <div class="font-serif-title font-bold text-base sm:text-lg">${m.label}</div>
+                    <div class="text-[11px] mt-1 leading-snug ${isSelected ? 'text-beige' : 'text-darkbrown/75'}">
+                      ${m.slots.map(s => s.colorName).join(' • ')}
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Input Nama Pemain Manusia yang Aktif -->
+            <div class="p-4 rounded-xl bg-beige/45 border border-darkbrown/20">
+              <div class="text-xs font-bold uppercase tracking-wider text-burgundy mb-2.5">
+                ✏️ Nama Pemain Aktif (Dapat Diubah Langsung)
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                ${humanSlots.map(slot => `
+                  <div class="flex items-center gap-2.5 bg-white/85 px-3 py-2.5 rounded-xl border border-darkbrown/25">
+                    <span class="w-4 h-4 rounded-full shrink-0 border border-darkbrown" style="background:${slot.colorHex}" title="Pion ${slot.colorName}"></span>
+                    <div class="flex-1 min-w-0">
+                      <label class="block text-[10px] font-bold uppercase text-darkbrown/70">Pion ${slot.colorName}</label>
+                      <input
+                        type="text"
+                        maxlength="18"
+                        value="${escapeHtml(gameState.customNames[slot.humanSlot] || `Pemain ${slot.humanSlot + 1}`)}"
+                        oninput="updateCustomPlayerName(${slot.humanSlot}, this.value)"
+                        placeholder="Pemain ${slot.humanSlot + 1}"
+                        class="w-full bg-transparent text-xs sm:text-sm font-bold text-charcoal focus:outline-none border-b border-transparent focus:border-burgundy"
+                      />
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <button onclick="navigateTo('characters')" class="dark-dossier-panel rounded-2xl p-5 text-left hover:border-gold transition group">
+              <div class="text-2xl mb-2">🕵️‍♂️</div>
+              <h3 class="font-serif-title text-lg font-bold text-gold group-hover:text-cream transition">Perkenalan Karakter & Cerita</h3>
+              <p class="text-xs text-beige mt-1 leading-relaxed">Kenali Adrian Whitmore, Clara Bennett, dan latar belakang hilangnya dokumen peta koordinat rahasia.</p>
+            </button>
+
+            <button onclick="navigateTo('materials')" class="dark-dossier-panel rounded-2xl p-5 text-left hover:border-gold transition group">
+              <div class="text-2xl mb-2">📐</div>
+              <h3 class="font-serif-title text-lg font-bold text-gold group-hover:text-cream transition">Materi Pembelajaran</h3>
+              <p class="text-xs text-beige mt-1 leading-relaxed">Ringkasan rumus Translasi, Refleksi, Rotasi, Dilatasi, Komposisi, contoh soal, dan ilustrasi Kartesius.</p>
+            </button>
+
+            <button onclick="navigateTo('howtoplay')" class="dark-dossier-panel rounded-2xl p-5 text-left hover:border-gold transition group">
+              <div class="text-2xl mb-2">📜</div>
+              <h3 class="font-serif-title text-lg font-bold text-gold group-hover:text-cream transition">Cara Bermain</h3>
+              <p class="text-xs text-beige mt-1 leading-relaxed">Panduan mekanisme dadu Ludo, mode 1 vs Bot maupun 2–4 pemain, 8 jenis petak, dan Final Boss.</p>
+            </button>
+
+            <button onclick="navigateTo('investigation')" class="dark-dossier-panel rounded-2xl p-5 text-left hover:border-gold transition group">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-2xl">🗂️</span>
+                <span class="px-2 py-0.5 rounded-full bg-burgundy text-gold text-xs font-bold border border-gold/50">${gameState.stats.unlockedClues.length}/8 Bukti</span>
+              </div>
+              <h3 class="font-serif-title text-lg font-bold text-gold group-hover:text-cream transition">INVESTIGATION FILE</h3>
+              <p class="text-xs text-beige mt-1 leading-relaxed">Periksa bukti yang sudah ditemukan, catatan analisis Adrian & Clara, serta peta hubungan petunjuk.</p>
+            </button>
+
+            <button onclick="navigateTo('scoreboard')" class="dark-dossier-panel rounded-2xl p-5 text-left hover:border-gold transition group">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-2xl">🏆</span>
+                <span class="px-2 py-0.5 rounded-full bg-gold/20 text-gold text-xs font-bold">${getTotalTeamScore()} Poin</span>
+              </div>
+              <h3 class="font-serif-title text-lg font-bold text-gold group-hover:text-cream transition">Scoreboard & Lencana</h3>
+              <p class="text-xs text-beige mt-1 leading-relaxed">Lihat klasemen pemain, total skor, akurasi jawaban, dan 6 lencana pencapaian detektif.</p>
+            </button>
+
+            <button onclick="openRestartModal()" class="dark-dossier-panel rounded-2xl p-5 text-left hover:border-red-400/70 transition group">
+              <div class="text-2xl mb-2">🕰️</div>
+              <h3 class="font-serif-title text-lg font-bold text-beige group-hover:text-cream transition">Reset Sesi Investigasi</h3>
+              <p class="text-xs text-beige/80 mt-1 leading-relaxed">Hapus progres sesi saat ini dan mulai penyelidikan baru dari posisi awal papan.</p>
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function setGameMode(modeKey) {
+      resetGameState(modeKey);
+      renderScreen();
+    }
+
+    function updateCustomPlayerName(slotIdx, newVal) {
+      gameState.customNames[slotIdx] = newVal;
+      gameState.players.forEach(p => {
+        if (!p.isBot && p.humanSlot === slotIdx) {
+          p.name = newVal.trim() || `Pemain ${slotIdx + 1}`;
+        }
+      });
+      saveSession();
+    }
+
+    function startNewOrResumeBoard() {
+      if (!gameState.players || gameState.players.length === 0) {
+        resetGameState(gameState.gameMode);
+      }
+      navigateTo('board');
+    }
+
+    // 3. CHARACTER INTRODUCTION
+    function renderCharacterScreen() {
+      return `
+        <section class="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-8 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs uppercase tracking-widest text-gold font-semibold">Berkas Personel & Latar Cerita</span>
+              <h2 class="font-serif-title text-2xl sm:text-3xl font-bold text-cream">Tim Investigasi & Latar Kasus</h2>
+            </div>
+            <button onclick="navigateTo('board')" class="brass-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold">
+              Lanjut ke Papan Permainan →
+            </button>
+          </div>
+
+          <div class="parchment-panel rounded-2xl p-5 sm:p-7">
+            <div class="flex items-center gap-2 text-burgundy font-serif-title font-bold text-lg sm:text-xl mb-2">
+              <span>📂</span>
+              <h3>Latar Cerita: Hilangnya Dokumen Rahasia Peta Koordinat</h3>
+            </div>
+            <p class="text-xs sm:text-sm text-darkbrown leading-relaxed">
+              Detektif senior <strong>Adrian Whitmore</strong> dan partner investigasinya <strong>Clara Bennett</strong> menerima laporan darurat mengenai hilangnya sebuah dokumen rahasia yang berisi peta koordinat penting dan simbol-simbol geometri. Pelaku sengaja memecah dokumen tersebut menjadi <strong>8 bagian petunjuk</strong> dan menyembunyikannya di berbagai lokasi menggunakan sandi <strong>Transformasi Geometri</strong>. Bantu Adrian dan Clara memecahkan setiap tantangan koordinat untuk menyatukan seluruh bukti dan menuntaskan kasus ini!
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="dark-dossier-panel rounded-2xl p-6 border border-gold/60 flex flex-col sm:flex-row gap-5 items-center sm:items-start">
+              <div class="w-24 h-24 rounded-2xl bg-burgundy border-2 border-gold shrink-0 flex items-center justify-center shadow-lg">
+                <svg class="w-20 h-20" viewBox="0 0 80 80" fill="none">
+                  <circle cx="40" cy="40" r="36" fill="#3B302B" stroke="#B79A65" stroke-width="2" />
+                  <ellipse cx="40" cy="24" rx="24" ry="5" fill="#292929" stroke="#B79A65" stroke-width="1.2" />
+                  <path d="M25 24 C27 12, 53 12, 55 24 Z" fill="#292929" />
+                  <path d="M28 26 L28 43 C28 52, 52 52, 52 43 L52 26 Z" fill="#E6C9A8" />
+                  <rect x="30" y="33" width="8" height="5" rx="1.5" stroke="#B79A65" stroke-width="1.5" fill="none" />
+                  <rect x="42" y="33" width="8" height="5" rx="1.5" stroke="#B79A65" stroke-width="1.5" fill="none" />
+                  <line x1="38" y1="35" x2="42" y2="35" stroke="#B79A65" stroke-width="1.5" />
+                  <path d="M18 72 C20 55, 60 55, 62 72 Z" fill="#3B302B" stroke="#B79A65" stroke-width="1.2" />
+                  <polygon points="40,54 34,68 40,65 46,68" fill="#632D3D" />
+                </svg>
+              </div>
+              <div>
+                <div class="text-[11px] uppercase tracking-wider text-gold font-bold">Detektif Senior & Mentor</div>
+                <h3 class="font-serif-title text-xl font-bold text-cream">Adrian Whitmore</h3>
+                <p class="text-xs text-beige mt-2 leading-relaxed">
+                  Detektif senior yang cerdas, tenang, analitis, dan menjadi mentor pemain selama penyelidikan berlangsung. Adrian membimbing pemain membaca pola pergeseran, sudut rotasi, dan rumus transformasi secara runtut.
+                </p>
+                <div class="mt-3 text-xs italic text-gold border-l-2 border-gold pl-2.5">
+                  “Every Clue Has a Position — setiap titik yang berpindah selalu meninggalkan jejak matematis.”
+                </div>
+              </div>
+            </div>
+
+            <div class="dark-dossier-panel rounded-2xl p-6 border border-gold/60 flex flex-col sm:flex-row gap-5 items-center sm:items-start">
+              <div class="w-24 h-24 rounded-2xl bg-[#274C77] border-2 border-gold shrink-0 flex items-center justify-center shadow-lg">
+                <svg class="w-20 h-20" viewBox="0 0 80 80" fill="none">
+                  <circle cx="40" cy="40" r="36" fill="#3B302B" stroke="#B79A65" stroke-width="2" />
+                  <path d="M23 30 C21 48, 25 58, 30 60 L50 60 C55 58, 59 48, 57 30 Z" fill="#4A2518" />
+                  <path d="M29 25 L29 42 C29 51, 51 51, 51 42 L51 25 Z" fill="#F0D5B8" />
+                  <path d="M28 27 C32 17, 48 17, 52 27 C46 22, 34 22, 28 27 Z" fill="#4A2518" />
+                  <circle cx="35" cy="35" r="1.8" fill="#292929" />
+                  <circle cx="45" cy="35" r="1.8" fill="#292929" />
+                  <path d="M19 72 C21 55, 59 55, 61 72 Z" fill="#632D3D" stroke="#B79A65" stroke-width="1.2" />
+                  <polygon points="40,54 35,66 45,66" fill="#F1E8D8" />
+                </svg>
+              </div>
+              <div>
+                <div class="text-[11px] uppercase tracking-wider text-gold font-bold">Partner Investigasi & Analis Bukti</div>
+                <h3 class="font-serif-title text-xl font-bold text-cream">Clara Bennett</h3>
+                <p class="text-xs text-beige mt-2 leading-relaxed">
+                  Partner investigasi Adrian yang cermat, kritis, dan teliti memeriksa detail visual serta simetri koordinat. Clara membantu pemain menganalisis petunjuk dan menghubungkan bukti yang terkumpul.
+                </p>
+                <div class="mt-3 text-xs italic text-gold border-l-2 border-gold pl-2.5">
+                  “Perhatikan sumbu pencerminan dan faktor skalanya—di sanalah letak kunci sandi ini.”
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // 4. LEARNING MATERIALS
+    function renderMaterialsScreen() {
+      const activeMat = LEARNING_MATERIALS.find(m => m.id === gameState.activeMaterialTab) || LEARNING_MATERIALS[0];
+      return `
+        <section class="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-8 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs uppercase tracking-widest text-gold font-semibold">Matematika Wajib Kelas XII SMA</span>
+              <h2 class="font-serif-title text-2xl sm:text-3xl font-bold text-cream">Ringkasan Materi Transformasi Geometri</h2>
+            </div>
+            <button onclick="navigateTo('board')" class="brass-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold">
+              Mulai Investigasi →
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            ${LEARNING_MATERIALS.map(mat => `
+              <button
+                onclick="selectMaterialTab('${mat.id}')"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition ${
+                  gameState.activeMaterialTab === mat.id
+                    ? 'bg-burgundy text-cream border-gold shadow-lg'
+                    : 'bg-darkbrown/80 text-beige border-gold/30 hover:border-gold'
+                }"
+              >
+                ${mat.title}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="parchment-panel rounded-2xl p-5 sm:p-7 space-y-5">
+            <div class="border-b border-darkbrown/20 pb-3">
+              <h3 class="font-serif-title text-xl sm:text-2xl font-bold text-burgundy">${activeMat.title}</h3>
+              <p class="text-xs sm:text-sm text-darkbrown/80 mt-0.5">${activeMat.subtitle}</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+              <div class="space-y-4">
+                <div>
+                  <h4 class="font-serif-title font-bold text-sm uppercase tracking-wider text-burgundy">Pengertian Singkat</h4>
+                  <p class="text-xs sm:text-sm text-darkbrown leading-relaxed mt-1">${activeMat.definition}</p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-darkbrown text-cream border border-gold">
+                  <h4 class="font-serif-title font-bold text-sm text-gold mb-2">${activeMat.formulaTitle}</h4>
+                  <ul class="space-y-1.5 text-xs sm:text-sm">
+                    ${activeMat.formulas.map(f => `<li class="flex items-start gap-2"><span class="text-gold">•</span><span>${f}</span></li>`).join('')}
+                  </ul>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-beige/50 border border-darkbrown/20 text-xs sm:text-sm text-darkbrown">
+                  <strong>💡 Penjelasan Sederhana:</strong> ${activeMat.explanation}
+                </div>
+              </div>
+
+              <div class="space-y-4">
+                <div>
+                  <div class="text-xs font-bold uppercase tracking-wider text-burgundy mb-1.5">Ilustrasi Bidang Kartesius</div>
+                  ${renderCartesianSVG(activeMat.diagram, true)}
+                </div>
+
+                <div class="p-4 rounded-xl bg-white/70 border border-gold text-xs sm:text-sm space-y-2">
+                  <div class="font-serif-title font-bold text-burgundy">Contoh Soal & Pembahasan Langkah demi Langkah</div>
+                  <p class="font-semibold text-charcoal">${activeMat.exampleQ}</p>
+                  <ol class="list-decimal list-inside space-y-1 text-darkbrown/90 pt-1">
+                    ${activeMat.exampleSteps.map(step => `<li>${step}</li>`).join('')}
+                  </ol>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function selectMaterialTab(id) {
+      gameState.activeMaterialTab = id;
+      renderScreen();
+    }
+
+    // 5. HOW TO PLAY
+    function renderHowToPlayScreen() {
+      return `
+        <section class="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-8 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs uppercase tracking-widest text-gold font-semibold">Panduan Investigasi</span>
+              <h2 class="font-serif-title text-2xl sm:text-3xl font-bold text-cream">Cara Bermain THE GEOMETRY CASE</h2>
+            </div>
+            <button onclick="navigateTo('board')" class="brass-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold">
+              Ke Papan Permainan →
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="parchment-panel rounded-2xl p-5 space-y-3">
+              <h3 class="font-serif-title text-lg font-bold text-burgundy">🎲 Mekanisme Papan Ludo & Mode Pemain</h3>
+              <ul class="space-y-2 text-xs sm:text-sm text-darkbrown leading-relaxed">
+                <li><strong>1. Pilihan Mode Lengkap:</strong> Mainkan <strong>1 vs Bot</strong> (melawan Bot AI) atau bergantian (<em>Pass & Play</em>) untuk <strong>2 Pemain</strong>, <strong>3 Pemain</strong>, maupun <strong>4 Pemain</strong>!</li>
+                <li><strong>2. Kocok Dadu & Jeda 1,8 Detik:</strong> Tekan tombol <strong>ROLL DICE</strong>. Setelah dadu berhenti, angka mata dadu disorot selama <strong>1,8 detik</strong> agar terlihat jelas sebelum pion bergerak.</li>
+                <li><strong>3. Gerakkan 4 Pion:</strong> Setiap pemain memiliki <strong>4 pion</strong> (Pion #1 langsung di petak Start, 3 pion di markas yang keluar jika dadu <strong>6</strong>).</li>
+                <li><strong>4. Tantangan Geometri:</strong> Berhenti pada petak transformasi memunculkan kartu soal A–E untuk menambah skor pemain tersebut dan membuka bukti baru.</li>
+              </ul>
+            </div>
+
+            <div class="dark-dossier-panel rounded-2xl p-5 space-y-3">
+              <h3 class="font-serif-title text-lg font-bold text-gold">🏆 Sistem Poin & Final Boss</h3>
+              <ul class="space-y-2 text-xs sm:text-sm text-cream/90 leading-relaxed">
+                <li>• <strong>Soal Mudah (Easy):</strong> +10 Poin</li>
+                <li>• <strong>Soal Menengah (Medium):</strong> +20 Poin</li>
+                <li>• <strong>Soal Sulit (Hard):</strong> +30 Poin</li>
+                <li>• <strong>Soal Final Boss:</strong> +50 Poin (5 tahap tantangan)</li>
+                <li>• <strong>Membuka Final Boss:</strong> Kumpulkan seluruh <strong>8 Bukti Investigasi</strong> untuk membuka tantangan akhir <em>THE FINAL TRANSFORMATION</em> dan menuntaskan kasus!</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="parchment-panel rounded-2xl p-5">
+            <h3 class="font-serif-title text-lg font-bold text-burgundy mb-3">🗺️ 8 Jenis Petak Permainan</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              ${Object.values(TILE_TYPES).map(t => `
+                <div class="p-3 rounded-xl border border-darkbrown/25 bg-white/55 flex items-start gap-2.5">
+                  <span class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 border" style="background:${t.bg}; border-color:${t.border}; color:${t.color}">
+                    ${t.icon}
+                  </span>
+                  <div class="text-xs">
+                    <div class="font-bold text-darkbrown">${t.label}</div>
+                    <div class="text-burgundy font-semibold text-[11px]">${t.sub}</div>
+                    <div class="text-darkbrown/80 mt-0.5">
+                      ${
+                        t.key === 'translation' ? 'Soal pergeseran titik atau kurva.' :
+                        t.key === 'reflection' ? 'Soal pencerminan sumbu atau garis.' :
+                        t.key === 'rotation' ? 'Soal perputaran sudut & pusat rotasi.' :
+                        t.key === 'dilation' ? 'Soal perbesaran atau pengecilan skala k.' :
+                        t.key === 'mystery' ? 'Teka-teki komposisi transformasi.' :
+                        t.key === 'bonus' ? '+15 Poin & kocok dadu kembali.' :
+                        t.key === 'trap' ? '-10 Poin & melewati 1 giliran.' :
+                        'Petak aman bebas tantangan.'
+                      }
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // 6. MAIN LUDO BOARD SCREEN
+    function renderLudoBoardScreen() {
+      const cluesCount = gameState.stats.unlockedClues.length;
+      const bossReady = cluesCount >= 8;
+      const modeCfg = GAME_MODES[gameState.gameMode] || GAME_MODES['1v1_bot'];
+
+      return `
+        <section class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5">
+          ${bossReady ? `
+            <div class="mb-4 p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-burgundy via-[#4a1e2b] to-darkbrown border-2 border-gold shadow-xl flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="text-2xl sm:text-3xl">🏛️</span>
+                <div>
+                  <div class="text-[11px] uppercase tracking-widest text-gold font-bold">Seluruh 8 Bukti Telah Lengkap!</div>
+                  <div class="font-serif-title text-base sm:text-lg font-bold text-cream">THE FINAL TRANSFORMATION Kini Terbuka!</div>
+                </div>
+              </div>
+              <button onclick="startFinalBoss()" class="gold-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm uppercase tracking-wider shadow-lg">
+                ⚔️ Hadapi Final Boss (5 Soal)
+              </button>
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+            
+            <!-- PAPAN LUDO 15x15 -->
+            <div class="lg:col-span-7 flex flex-col items-center">
+              <div class="ludo-board-wrapper">
+                <div class="ludo-grid">
+                  ${renderLudoGridCells()}
+                </div>
+              </div>
+
+              <!-- Legenda Petak di Bawah Papan -->
+              <div class="mt-3 w-full max-w-[615px] dark-dossier-panel rounded-xl px-3 py-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[11px] text-beige">
+                ${Object.values(TILE_TYPES).map(t => `
+                  <span class="inline-flex items-center gap-1">
+                    <span class="w-4 h-4 rounded flex items-center justify-center text-[10px] font-bold border" style="background:${t.bg}; border-color:${t.border}; color:${t.color}">${t.icon}</span>
+                    <span>${t.label}</span>
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- KONSOL DADU & STATUS INVESTIGASI -->
+            <div class="lg:col-span-5 space-y-4">
+              
+              <!-- Kartu Kontrol Dadu 3D -->
+              <div id="board-controls-slot" class="parchment-panel rounded-2xl p-4 sm:p-5">
+                ${renderBoardControlsHTML()}
+              </div>
+
+              <!-- Panel Kemajuan & Klasemen Pemain -->
+              <div class="dark-dossier-panel rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 class="font-serif-title text-base sm:text-lg font-bold text-gold">Status & Klasemen Pemain</h3>
+                    <div class="text-[11px] text-beige">Mode: <strong class="text-cream">${modeCfg.label}</strong> (${modeCfg.badge})</div>
+                  </div>
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-burgundy text-cream border border-gold/50">
+                    Bukti: ${cluesCount}/8
+                  </span>
+                </div>
+
+                <div>
+                  <div class="w-full h-2.5 rounded-full bg-charcoal border border-gold/30 overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-burgundy to-gold transition-all duration-500" style="width: ${(cluesCount / 8) * 100}%"></div>
+                  </div>
+                </div>
+
+                <!-- Daftar Semua Pemain Aktif -->
+                <div class="space-y-1.5 pt-1">
+                  ${gameState.players.map((p, idx) => {
+                    const donePawns = p.pawns.filter(pw => pw.step === 56).length;
+                    const isTurn = idx === gameState.currentPlayerIdx;
+                    return `
+                      <div class="px-3 py-2 rounded-xl border flex items-center justify-between text-xs ${
+                        isTurn ? 'bg-burgundy/60 border-gold text-cream shadow' : 'bg-charcoal/65 border-gold/20 text-beige'
+                      }">
+                        <div class="flex items-center gap-2 min-w-0">
+                          <span class="w-3.5 h-3.5 rounded-full shrink-0 border border-cream" style="background:${p.colorHex}"></span>
+                          <div class="truncate">
+                            <span class="font-bold">${p.name}</span>
+                            <span class="text-[10px] opacity-80">(${p.colorName} • ${p.isBot ? 'Bot' : 'Manusia'})</span>
+                          </div>
+                        </div>
+                        <div class="flex items-center gap-2 text-[11px] shrink-0">
+                          <span class="font-bold text-gold">${p.score} Poin</span>
+                          <span>•</span>
+                          <span>Finish: ${donePawns}/4</span>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+
+                <!-- Riwayat Langkah -->
+                <div class="pt-1">
+                  <div class="text-[11px] uppercase tracking-wider text-beige/80 font-semibold mb-1">Catatan Pergerakan</div>
+                  <div class="bg-charcoal/90 border border-gold/25 rounded-xl p-2.5 max-h-28 overflow-y-auto space-y-1 text-[11px] text-cream/90">
+                    ${gameState.logMessages.map(m => `<div class="border-b border-white/5 pb-1 last:border-none">${m}</div>`).join('')}
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <button onclick="navigateTo('investigation')" class="brass-btn py-2 px-3 rounded-xl text-xs font-semibold">
+                    🗂️ INVESTIGATION FILE
+                  </button>
+                  <button onclick="openRestartModal()" class="py-2 px-3 rounded-xl border border-gold/40 text-beige hover:text-cream hover:bg-burgundy/40 text-xs font-semibold transition">
+                    🔄 Reset Kasus
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderBoardControlsHTML() {
+      const currentPlayer = gameState.players[gameState.currentPlayerIdx] || gameState.players[0];
+      const isHumanTurn = !currentPlayer.isBot;
+      const disableRoll = !isHumanTurn || gameState.isRolling || gameState.isRevealingDice || gameState.isMoving || gameState.awaitingPawnSelection || !!gameState.activeQuestion;
+
+      return `
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex-1">
+            <div class="text-[11px] uppercase tracking-wider font-bold text-burgundy">Giliran Aktif (${currentPlayer.isBot ? 'Bot AI' : 'Pemain'})</div>
+            <div class="flex items-center gap-2 mt-0.5">
+              <span class="w-4 h-4 rounded-full border border-darkbrown shadow-sm" style="background:${currentPlayer.colorHex}"></span>
+              <span class="font-serif-title text-base sm:text-lg font-bold text-darkbrown">${currentPlayer.name}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-darkbrown/10 text-darkbrown">${currentPlayer.colorName}</span>
+            </div>
+            <div class="text-xs text-darkbrown/85 mt-1.5">
+              ${
+                gameState.isRolling
+                  ? '<span class="font-semibold text-burgundy">🎲 Sedang mengocok dadu...</span>'
+                  : gameState.isRevealingDice
+                  ? `<span class="inline-block px-3 py-1 rounded-lg bg-burgundy text-cream font-bold border border-gold shadow">🎲 Angka Dadu: ${gameState.diceValue}! (${gameState.diceValue} Langkah)</span>`
+                  : gameState.awaitingPawnSelection
+                  ? `<span class="font-semibold text-burgundy">♟️ Dadu: ${gameState.diceValue} — Klik pion ${currentPlayer.colorName} yang berkilau!</span>`
+                  : gameState.isMoving
+                  ? `<span>👣 Pion ${currentPlayer.colorName} melangkah ${gameState.diceValue} petak...</span>`
+                  : isHumanTurn
+                  ? `Giliran <strong>${currentPlayer.name}</strong> — tekan <strong>ROLL DICE</strong> untuk mengocok dadu.`
+                  : `${currentPlayer.name} sedang menentukan langkah...`
+              }
+            </div>
+          </div>
+
+          <!-- Kubus Dadu 3D -->
+          <div class="flex flex-col items-center gap-1 shrink-0">
+            <div class="dice-scene ${gameState.isRevealingDice ? 'dice-highlight' : ''}">
+              <div id="dice-cube" class="dice-cube" style="transform: ${getDiceRotationTransform(gameState.diceValue)}">
+                <div class="dice-face face-1">
+                  <span></span><span></span><span></span>
+                  <span></span><span class="pip red-pip"></span><span></span>
+                  <span></span><span></span><span></span>
+                </div>
+                <div class="dice-face face-2">
+                  <span class="pip"></span><span></span><span></span>
+                  <span></span><span></span><span></span>
+                  <span></span><span></span><span class="pip"></span>
+                </div>
+                <div class="dice-face face-3">
+                  <span class="pip"></span><span></span><span></span>
+                  <span></span><span class="pip"></span><span></span>
+                  <span></span><span></span><span class="pip"></span>
+                </div>
+                <div class="dice-face face-4">
+                  <span class="pip"></span><span></span><span class="pip"></span>
+                  <span></span><span></span><span></span>
+                  <span class="pip"></span><span></span><span class="pip"></span>
+                </div>
+                <div class="dice-face face-5">
+                  <span class="pip"></span><span></span><span class="pip"></span>
+                  <span></span><span class="pip"></span><span></span>
+                  <span class="pip"></span><span></span><span class="pip"></span>
+                </div>
+                <div class="dice-face face-6">
+                  <span class="pip"></span><span></span><span class="pip"></span>
+                  <span class="pip"></span><span></span><span class="pip"></span>
+                  <span class="pip"></span><span></span><span class="pip"></span>
+                </div>
+              </div>
+            </div>
+            <span class="text-[11px] font-bold text-darkbrown/75">Mata Dadu: ${gameState.isRolling ? '?' : gameState.diceValue}</span>
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+          <button
+            onclick="rollDice()"
+            ${disableRoll ? 'disabled' : ''}
+            class="brass-btn flex-1 py-3 px-5 rounded-xl font-bold text-sm tracking-wider uppercase"
+          >
+            🎲 ROLL DICE (${gameState.isRolling ? '...' : gameState.diceValue})
+          </button>
+          ${isHumanTurn ? `
+            <div class="flex gap-1">
+              ${currentPlayer.pawns.map((pw, idx) => `
+                <button
+                  onclick="executePawnMove(${idx})"
+                  ${!gameState.movablePawnIndices.includes(idx) ? 'disabled' : ''}
+                  title="Pion #${idx + 1} (${pw.step === -1 ? 'Di Markas' : pw.step === 56 ? 'Finish' : 'Langkah ' + pw.step})"
+                  class="px-2.5 py-2 rounded-lg border text-xs font-bold transition ${
+                    gameState.movablePawnIndices.includes(idx)
+                      ? 'bg-gold text-charcoal border-darkbrown animate-pulse cursor-pointer'
+                      : 'bg-beige/40 text-darkbrown/50 border-darkbrown/20 cursor-default'
+                  }"
+                >
+                  P${idx + 1}
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderBoardControls() {
+      const slot = document.getElementById('board-controls-slot');
+      if (slot) slot.innerHTML = renderBoardControlsHTML();
+    }
+
+    function renderLudoGridCells() {
+      const pawnMap = {};
+      gameState.players.forEach((p, pIdx) => {
+        p.pawns.forEach((pawn, pawnIdx) => {
+          const [r, c] = getPawnGridCoord(p, pawn);
+          const key = `${r},${c}`;
+          if (!pawnMap[key]) pawnMap[key] = [];
+          pawnMap[key].push({
+            player: p,
+            playerIdx: pIdx,
+            pawn,
+            pawnIdx,
+            isMovable: pIdx === gameState.currentPlayerIdx && !p.isBot && gameState.awaitingPawnSelection && gameState.movablePawnIndices.includes(pawnIdx)
+          });
+        });
+      });
+
+      const perimeterLookup = {};
+      MAIN_PATH.forEach(([r, c], idx) => {
+        perimeterLookup[`${r},${c}`] = PERIMETER_TILE_MAP[idx];
+      });
+
+      let html = '';
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+          const key = `${r},${c}`;
+          const pawnsHere = pawnMap[key] || [];
+          let cellBg = '#E5D8C1';
+          let cellContent = '';
+          let cellTitle = '';
+
+          if (r < 6 && c < 6) {
+            cellBg = (r >= 1 && r <= 4 && c >= 1 && c <= 4) ? '#F1E8D8' : '#9E2A2B';
+          } else if (r < 6 && c > 8) {
+            cellBg = (r >= 1 && r <= 4 && c >= 10 && c <= 13) ? '#F1E8D8' : '#274C77';
+          } else if (r > 8 && c > 8) {
+            cellBg = (r >= 10 && r <= 13 && c >= 10 && c <= 13) ? '#F1E8D8' : '#B5891C';
+          } else if (r > 8 && c < 6) {
+            cellBg = (r >= 10 && r <= 13 && c >= 1 && c <= 4) ? '#F1E8D8' : '#2D6A4F';
+          } else if (r >= 6 && r <= 8 && c >= 6 && c <= 8) {
+            cellBg = (r === 7 && c === 7) ? '#632D3D' : '#B79A65';
+            if (r === 7 && c === 7) {
+              cellContent = `<span class="text-gold text-xs sm:text-sm font-bold">🏛️</span>`;
+              cellTitle = 'Area Finish Pusat';
+            }
+          } else if (r === 7 && c >= 1 && c <= 5) {
+            cellBg = 'rgba(158, 42, 43, 0.35)';
+          } else if (c === 7 && r >= 1 && r <= 5) {
+            cellBg = 'rgba(39, 76, 119, 0.35)';
+          } else if (r === 7 && c >= 9 && c <= 13) {
+            cellBg = 'rgba(181, 137, 28, 0.38)';
+          } else if (c === 7 && r >= 9 && r <= 13) {
+            cellBg = 'rgba(45, 106, 79, 0.35)';
+          } else if (perimeterLookup[key]) {
+            const tType = TILE_TYPES[perimeterLookup[key]];
+            cellBg = tType.bg;
+            cellTitle = `${tType.label} (${tType.sub})`;
+            if (r === 6 && c === 1) cellBg = '#9E2A2B';
+            if (r === 1 && c === 8) cellBg = '#274C77';
+            if (r === 8 && c === 13) cellBg = '#B5891C';
+            if (r === 13 && c === 6) cellBg = '#2D6A4F';
+
+            const isStartCell = (r === 6 && c === 1) || (r === 1 && c === 8) || (r === 8 && c === 13) || (r === 13 && c === 6);
+            cellContent = `<span style="color:${isStartCell ? '#F1E8D8' : tType.color}" class="font-bold text-[10px] sm:text-xs opacity-90">${isStartCell ? '★' : tType.icon}</span>`;
+          }
+
+          let pawnsHtml = '';
+          if (pawnsHere.length > 0) {
+            pawnsHtml = `<div class="absolute inset-0 flex items-center justify-center flex-wrap gap-0.5 p-0.5">
+              ${pawnsHere.map(item => `
+                <div
+                  onclick="${item.isMovable ? `executePawnMove(${item.pawnIdx})` : ''}"
+                  title="${item.player.name} (${item.player.colorName}) — Pion #${item.pawnIdx + 1}"
+                  style="background:${item.player.colorHex}; ${pawnsHere.length > 1 ? 'width:46%;height:46%;font-size:0.45rem;' : ''}"
+                  class="pawn-token ${item.isMovable ? 'pawn-movable' : ''}"
+                >
+                  ${item.pawnIdx + 1}
+                </div>
+              `).join('')}
+            </div>`;
+          }
+
+          html += `
+            <div class="ludo-cell" style="background:${cellBg}" title="${cellTitle}">
+              ${cellContent}
+              ${pawnsHtml}
+            </div>
+          `;
+        }
+      }
+      return html;
+    }
+
+    // 8. INVESTIGATION FILE
+    function renderInvestigationFileScreen() {
+      const unlocked = gameState.stats.unlockedClues;
+      const bossReady = unlocked.length >= 8;
+
+      return `
+        <section class="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-8 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs uppercase tracking-widest text-gold font-semibold">Berkas Rahasia Investigasi</span>
+              <h2 class="font-serif-title text-2xl sm:text-3xl font-bold text-cream">INVESTIGATION FILE (${unlocked.length}/8 Bukti)</h2>
+            </div>
+            <div class="flex gap-2">
+              ${bossReady ? `
+                <button onclick="startFinalBoss()" class="gold-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold">
+                  ⚔️ Masuk Final Boss
+                </button>
+              ` : ''}
+              <button onclick="navigateTo('board')" class="brass-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold">
+                Kembali ke Papan →
+              </button>
+            </div>
+          </div>
+
+          <div class="dark-dossier-panel rounded-2xl p-4 sm:p-6">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-serif-title text-base sm:text-lg font-bold text-gold">Peta Hubungan Bukti & Koordinat</h3>
+              <span class="text-xs text-beige">Setiap bukti menyambungkan potongan lokasi peta rahasia</span>
+            </div>
+            <svg viewBox="0 0 800 120" class="w-full h-24 sm:h-28 bg-charcoal/80 rounded-xl border border-gold/30">
+              ${CLUES_DATA.map((clue, idx) => {
+                const x = 60 + idx * 96;
+                const y = idx % 2 === 0 ? 44 : 76;
+                const isOpen = unlocked.includes(clue.id);
+                const nextX = 60 + (idx + 1) * 96;
+                const nextY = (idx + 1) % 2 === 0 ? 44 : 76;
+                const line = idx < 7
+                  ? `<line x1="${x}" y1="${y}" x2="${nextX}" y2="${nextY}" stroke="${isOpen && unlocked.includes(clue.id + 1) ? '#B79A65' : '#555'}" stroke-width="2" stroke-dasharray="${isOpen ? '0' : '4 4'}" />`
+                  : '';
+                return `
+                  ${line}
+                  <circle cx="${x}" cy="${y}" r="18" fill="${isOpen ? '#632D3D' : '#292929'}" stroke="${isOpen ? '#B79A65' : '#666'}" stroke-width="2" />
+                  <text x="${x}" y="${y + 4}" font-size="11" font-weight="700" fill="${isOpen ? '#F1E8D8' : '#777'}" text-anchor="middle">${isOpen ? '#' + clue.id : '🔒'}</text>
+                  <text x="${x}" y="${y + 30}" font-size="8.5" fill="${isOpen ? '#CDBDA7' : '#666'}" text-anchor="middle">${clue.category}</text>
+                `;
+              }).join('')}
+            </svg>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${CLUES_DATA.map(clue => {
+              const isOpen = unlocked.includes(clue.id);
+              return isOpen ? `
+                <div class="parchment-panel rounded-2xl p-5 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-0.5 rounded-full bg-burgundy text-gold text-xs font-bold">${clue.code} • ${clue.category}</span>
+                    <span class="text-xs font-semibold text-darkbrown/75">📍 ${clue.location}</span>
+                  </div>
+                  <h3 class="font-serif-title text-lg font-bold text-darkbrown">${clue.title}</h3>
+                  <p class="text-xs sm:text-sm text-darkbrown/90 leading-relaxed">${clue.summary}</p>
+                  <div class="pt-2 border-t border-darkbrown/20 space-y-1 text-xs">
+                    <div class="text-burgundy"><strong>Adrian Whitmore:</strong> "${clue.adrianNote}"</div>
+                    <div class="text-[#274C77]"><strong>Clara Bennett:</strong> "${clue.claraNote}"</div>
+                  </div>
+                </div>
+              ` : `
+                <div class="dark-dossier-panel rounded-2xl p-5 border border-gold/25 opacity-75 flex items-center gap-4">
+                  <div class="w-12 h-12 rounded-full bg-burgundy/50 border border-gold/40 flex items-center justify-center text-xl shrink-0">
+                    🔒
+                  </div>
+                  <div>
+                    <div class="text-xs font-bold text-gold">${clue.code} • MASIH TERKUNCI</div>
+                    <div class="font-serif-title text-base font-bold text-cream/80">Petunjuk Tersembunyi (${clue.category})</div>
+                    <p class="text-xs text-beige/75 mt-0.5">Jawab benar tantangan pada petak permainan untuk membuka segel bukti ini.</p>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    // 9. SCOREBOARD & BADGES
+    function renderScoreboardScreen() {
+      const s = gameState.stats;
+      const accuracy = s.answered > 0 ? Math.round((s.correct / s.answered) * 100) : 0;
+      const sortedPlayers = [...gameState.players].sort((a, b) => b.score - a.score);
+
+      return `
+        <section class="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-8 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs uppercase tracking-widest text-gold font-semibold">Catatan Capaian Detektif</span>
+              <h2 class="font-serif-title text-2xl sm:text-3xl font-bold text-cream">Scoreboard & Lencana Pencapaian</h2>
+            </div>
+            <button onclick="navigateTo('board')" class="brass-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold">
+              Kembali ke Papan →
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+            <div class="parchment-panel rounded-2xl p-4 text-center">
+              <div class="text-2xl sm:text-3xl font-serif-title font-extrabold text-burgundy">${getTotalTeamScore()}</div>
+              <div class="text-xs font-semibold text-darkbrown mt-1">Total Skor Pemain</div>
+            </div>
+            <div class="parchment-panel rounded-2xl p-4 text-center">
+              <div class="text-2xl sm:text-3xl font-serif-title font-extrabold text-emerald-800">${s.correct}</div>
+              <div class="text-xs font-semibold text-darkbrown mt-1">Jawaban Benar</div>
+            </div>
+            <div class="parchment-panel rounded-2xl p-4 text-center">
+              <div class="text-2xl sm:text-3xl font-serif-title font-extrabold text-red-900">${s.wrong}</div>
+              <div class="text-xs font-semibold text-darkbrown mt-1">Jawaban Salah</div>
+            </div>
+            <div class="parchment-panel rounded-2xl p-4 text-center">
+              <div class="text-2xl sm:text-3xl font-serif-title font-extrabold text-darkbrown">${accuracy}%</div>
+              <div class="text-xs font-semibold text-darkbrown mt-1">Akurasi Jawaban</div>
+            </div>
+          </div>
+
+          <div class="dark-dossier-panel rounded-2xl p-5">
+            <h3 class="font-serif-title text-lg font-bold text-gold mb-3">Klasemen Pemain Aktif</h3>
+            <div class="space-y-2">
+              ${sortedPlayers.map((p, idx) => `
+                <div class="px-4 py-3 rounded-xl bg-charcoal/80 border ${idx === 0 ? 'border-gold' : 'border-gold/30'} flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                  <div class="flex items-center gap-3">
+                    <span class="font-serif-title font-bold text-gold">#${idx + 1}</span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-cream" style="background:${p.colorHex}"></span>
+                    <span class="font-semibold text-cream">${p.name}</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded bg-white/10 text-beige">${p.colorName} • ${p.isBot ? 'Bot' : 'Manusia'}</span>
+                  </div>
+                  <div class="flex items-center gap-3 text-xs">
+                    <span class="text-beige">Benar: ${p.correct} | Salah: ${p.wrong}</span>
+                    <span class="font-bold text-gold text-sm">${p.score} Poin</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="parchment-panel rounded-2xl p-5">
+            <h3 class="font-serif-title text-lg font-bold text-burgundy mb-3">Lencana Pencapaian (${s.unlockedBadges.length}/6)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${BADGES_DATA.map(badge => {
+                const earned = s.unlockedBadges.includes(badge.id);
+                return `
+                  <div class="p-4 rounded-xl border-2 transition ${
+                    earned ? 'bg-white/80 border-gold shadow' : 'bg-beige/30 border-darkbrown/20 opacity-60'
+                  }">
+                    <div class="flex items-center gap-3">
+                      <span class="text-2xl">${earned ? badge.icon : '🔒'}</span>
+                      <div>
+                        <div class="font-serif-title font-bold text-sm text-darkbrown">${badge.title}</div>
+                        <div class="text-[11px] font-semibold ${earned ? 'text-emerald-800' : 'text-darkbrown/60'}">
+                          ${earned ? 'TERBUKA' : 'BELUM TERBUKA'}
+                        </div>
+                      </div>
+                    </div>
+                    <p class="text-xs text-darkbrown/85 mt-2">${badge.desc}</p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // 11. CASE SOLVED / RESULT SCREEN
+    function renderCaseSolvedScreen() {
+      const s = gameState.stats;
+      const accuracy = s.answered > 0 ? Math.round((s.correct / s.answered) * 100) : 100;
+      const completionPct = Math.min(100, Math.round(((s.unlockedClues.length + s.bossCompletedIds.length) / 13) * 100));
+      const rankedPlayers = [...gameState.players].sort((a, b) => b.score - a.score);
+
+      return `
+        <section class="flex-1 max-w-4xl w-full mx-auto p-4 sm:p-8 flex items-center justify-center">
+          <div class="parchment-panel rounded-3xl p-6 sm:p-10 w-full text-center space-y-6 border-4 border-gold">
+            <div class="inline-block px-4 py-1 rounded-full bg-burgundy text-gold text-xs font-bold tracking-widest uppercase">
+              CASE SOLVED • KASUS BERHASIL DIPECAHKAN
+            </div>
+
+            <div class="text-5xl">🏛️</div>
+            <h2 class="font-serif-title text-3xl sm:text-4xl font-extrabold text-burgundy">
+              Kasus Berhasil Dipecahkan!
+            </h2>
+
+            <div class="p-4 sm:p-5 rounded-2xl bg-white/70 border border-gold text-left space-y-2 text-xs sm:text-sm text-darkbrown leading-relaxed">
+              <p>
+                <strong>Adrian Whitmore:</strong> “Brankas utama akhirnya terbuka tepat di koordinat akhir <strong>(6, -3)</strong>. Seluruh bagian dokumen peta koordinat rahasia kembali utuh berkat ketepatan analisis Transformasi Geometri yang kalian terapkan.”
+              </p>
+              <p>
+                <strong>Clara Bennett:</strong> “Dari translasi awal hingga komposisi transformasi terakhir, semua petunjuk telah terhubung sempurna. Selamat kepada seluruh tim detektif—kasus ini resmi ditutup!”
+              </p>
+            </div>
+
+            <!-- Podium Peringkat Pemain -->
+            <div class="p-4 rounded-2xl bg-darkbrown text-cream border border-gold text-left space-y-2">
+              <div class="font-serif-title font-bold text-sm sm:text-base text-gold">🏆 Peringkat Akhir Peserta Investigasi</div>
+              ${rankedPlayers.map((p, idx) => `
+                <div class="px-3.5 py-2 rounded-xl bg-charcoal/85 border ${idx === 0 ? 'border-gold' : 'border-white/10'} flex items-center justify-between text-xs sm:text-sm">
+                  <div class="flex items-center gap-2.5">
+                    <span class="font-bold text-gold">${idx === 0 ? '🥇 Juara 1' : idx === 1 ? '🥈 Juara 2' : idx === 2 ? '🥉 Juara 3' : `#${idx + 1}`}</span>
+                    <span class="w-3 h-3 rounded-full border border-cream" style="background:${p.colorHex}"></span>
+                    <span class="font-semibold">${p.name}</span>
+                  </div>
+                  <span class="font-bold text-gold">${p.score} Poin</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="p-3.5 rounded-xl bg-darkbrown text-cream border border-gold">
+                <div class="text-2xl font-serif-title font-bold text-gold">${getTotalTeamScore()}</div>
+                <div class="text-[11px] text-beige">Total Skor Tim</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-darkbrown text-cream border border-gold">
+                <div class="text-2xl font-serif-title font-bold text-emerald-400">${s.correct}</div>
+                <div class="text-[11px] text-beige">Jawaban Benar</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-darkbrown text-cream border border-gold">
+                <div class="text-2xl font-serif-title font-bold text-red-300">${s.wrong}</div>
+                <div class="text-[11px] text-beige">Jawaban Salah</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-darkbrown text-cream border border-gold">
+                <div class="text-2xl font-serif-title font-bold text-gold">${completionPct}%</div>
+                <div class="text-[11px] text-beige">Penyelesaian (${accuracy}% Akurasi)</div>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-burgundy mb-2">Lencana yang Diperoleh</div>
+              <div class="flex flex-wrap justify-center gap-2">
+                ${BADGES_DATA.filter(b => s.unlockedBadges.includes(b.id)).map(b => `
+                  <span class="px-3 py-1.5 rounded-full bg-burgundy text-cream border border-gold text-xs font-semibold">
+                    ${b.icon} ${b.title}
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="pt-2 flex flex-wrap justify-center gap-3">
+              <button onclick="confirmRestartGame()" class="brass-btn px-6 py-3 rounded-xl font-bold text-sm">
+                🎲 Mainkan Kasus Baru
+              </button>
+              <button onclick="navigateTo('menu')" class="gold-btn px-6 py-3 rounded-xl font-bold text-sm">
+                Kembali ke Menu Utama
+              </button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    /* ============================================================================
+       12. INISIALISASI SAAT HALAMAN DIMUAT
+    ============================================================================ */
+    window.addEventListener('DOMContentLoaded', () => {
+      resetGameState('1v1_bot');
+      loadSession();
+      navigateTo(gameState.screen || 'opening');
+    });
+  </script>
+</body>
+</html>
